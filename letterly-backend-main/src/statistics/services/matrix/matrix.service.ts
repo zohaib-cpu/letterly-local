@@ -21,8 +21,8 @@ import { MoreThanOrEqual, Repository } from 'typeorm';
 
 @Injectable()
 export class MatrixService {
-  private static readonly AVERAGE_RANGE_DAYS = 30;
-  private static readonly DULLED_DAYS = 30;
+  private static readonly AVERAGE_RANGE_DAYS = 90;
+  private static readonly DULLED_DAYS = 90;
 
   private colorBands: ColorBand[];
 
@@ -262,7 +262,7 @@ export class MatrixService {
     studentIds: number[],
     classTopicIds: number[],
   ): Promise<MatrixDivisionKnowledgePoint> {
-    const thirtyDaysAgo = addDays(
+    const ninetyDaysAgo = addDays(
       division.dateTo,
       -MatrixService.AVERAGE_RANGE_DAYS,
     );
@@ -291,8 +291,8 @@ export class MatrixService {
       .orderBy('matrix.updatedAt', 'DESC')
       .getOne();
 
-    // Get the latest grade within 30 days (but not in this week - exclude division.dateFrom to division.dateTo)
-    const thirtyDaysGrade = await this.matrixRepository
+    // Get the latest grade within 90 days (but not in this week - exclude division.dateFrom to division.dateTo)
+    const ninetyDaysGrade = await this.matrixRepository
       .createQueryBuilder('matrix')
       .where('matrix.organizationId = :organizationId', {
         organizationId: organization.id,
@@ -306,8 +306,8 @@ export class MatrixService {
       .andWhere('matrix.knowledgePointId = :knowledgePointId', {
         knowledgePointId: knowledgePoint.id,
       })
-      .andWhere('matrix.createdAt >= :thirtyDaysAgo', {
-        thirtyDaysAgo: thirtyDaysAgo,
+      .andWhere('matrix.createdAt >= :ninetyDaysAgo', {
+        ninetyDaysAgo: ninetyDaysAgo,
       })
       .andWhere('matrix.createdAt < :weekStart', {
         weekStart: division.dateFrom,
@@ -315,33 +315,33 @@ export class MatrixService {
       .orderBy('matrix.updatedAt', 'DESC')
       .getOne();
 
-    // If no grade found in division or 30 days before, get the latest grade regardless of date
+    // If no grade found in division or 90 days before, get the latest grade regardless of date
     // This ensures we show knowledge points even if they were created outside the division range
     const latestGrade =
-      !weekGrade && !thirtyDaysGrade
+      !weekGrade && !ninetyDaysGrade
         ? await this.matrixRepository
-            .createQueryBuilder('matrix')
-            .where('matrix.organizationId = :organizationId', {
-              organizationId: organization.id,
-            })
-            .andWhere('matrix.classTopicId IN (:...classTopicIds)', {
-              classTopicIds: classTopicIds.length ? classTopicIds : [null],
-            })
-            .andWhere('matrix.studentId IN (:...studentIds)', {
-              studentIds: studentIds.length ? studentIds : [null],
-            })
-            .andWhere('matrix.knowledgePointId = :knowledgePointId', {
-              knowledgePointId: knowledgePoint.id,
-            })
-            .orderBy('matrix.updatedAt', 'DESC')
-            .getOne()
+          .createQueryBuilder('matrix')
+          .where('matrix.organizationId = :organizationId', {
+            organizationId: organization.id,
+          })
+          .andWhere('matrix.classTopicId IN (:...classTopicIds)', {
+            classTopicIds: classTopicIds.length ? classTopicIds : [null],
+          })
+          .andWhere('matrix.studentId IN (:...studentIds)', {
+            studentIds: studentIds.length ? studentIds : [null],
+          })
+          .andWhere('matrix.knowledgePointId = :knowledgePointId', {
+            knowledgePointId: knowledgePoint.id,
+          })
+          .orderBy('matrix.updatedAt', 'DESC')
+          .getOne()
         : null;
 
     // Determine which grade to use based on priority:
-    // 1. If graded in this week, use that (overrides history)
-    // 2. If graded within 30 days (but not this week), use that with 30% opacity
-    // 3. If no grade in division range, use latest grade regardless of date (with 30% opacity)
-    // 4. Otherwise, no grade (null)
+    // 1. If graded in this week, use that (overrides history) - Full color, no opacity
+    // 2. If graded within 90 days (but not this week), use that with 30% opacity
+    // 3. If latest grade exists but is older than 90 days, revert to gray (#e5e7eb)
+    // 4. Otherwise, no grade (null) - Gray (#e5e7eb)
     let percentage: number | null = null;
     let lastPracticed: Date | undefined = undefined;
     let isDulled = false;
@@ -351,16 +351,32 @@ export class MatrixService {
       percentage = weekGrade.percentage;
       lastPracticed = weekGrade.updatedAt;
       isDulled = false;
-    } else if (thirtyDaysGrade) {
-      // Graded within 30 days but not this week - use 30% opacity
-      percentage = thirtyDaysGrade.percentage;
-      lastPracticed = thirtyDaysGrade.updatedAt;
+    } else if (ninetyDaysGrade) {
+      // Graded within 90 days but not this week - use 30% opacity
+      percentage = ninetyDaysGrade.percentage;
+      lastPracticed = ninetyDaysGrade.updatedAt;
       isDulled = true;
     } else if (latestGrade) {
-      // Latest grade found outside division range - use 30% opacity
-      percentage = latestGrade.percentage;
-      lastPracticed = latestGrade.updatedAt;
-      isDulled = true;
+      // Check if latest grade is older than 90 days
+      const daysSinceLastPracticed = differenceInDays(division.dateTo, latestGrade.updatedAt);
+      
+      if (daysSinceLastPracticed > MatrixService.DULLED_DAYS) {
+        // More than 90 days ago - revert to gray (#e5e7eb)
+        return {
+          knowledgePointId: +knowledgePoint.id,
+          classificationGroupId: +knowledgePoint.knowledgePointClassification.id,
+          percentage: null,
+          textColor: '#6b7280', // gray text
+          boxColor: '#e5e7eb', // gray background
+          dulled: false,
+          lastPracticed: latestGrade.updatedAt,
+        };
+      } else {
+        // Within 90 days but outside division range - use 30% opacity
+        percentage = latestGrade.percentage;
+        lastPracticed = latestGrade.updatedAt;
+        isDulled = true;
+      }
     }
 
     // If percentage is 0%, set to gray (#e5e7eb) instead of red

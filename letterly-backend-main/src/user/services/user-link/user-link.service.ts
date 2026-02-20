@@ -45,7 +45,7 @@ export class UserLinkService {
     private readonly userLinkRepository: Repository<UserLink>,
     @InjectRepository(UserLinkObjectType)
     private readonly userLinkObjectTypeRepository: Repository<UserLinkObjectType>,
-  ) {}
+  ) { }
 
   async getGuardiansId(studentId: number, onlyIDs: boolean = true) {
     const userLinks = await this.userLinkRepository.find({
@@ -194,20 +194,20 @@ export class UserLinkService {
     const coachLink = await queryBuilder
       .select(
         'CASE ' +
-          'WHEN studentClassCoach.id IS NOT NULL THEN studentClassCoach.coachId ' +
-          'WHEN class.coachId IS NOT NULL THEN class.coachId ' +
-          'WHEN classTopic.coachId IS NOT NULL THEN classTopic.coachId ' +
-          'WHEN directLink.id IS NOT NULL THEN directLink.toId ' +
-          'ELSE NULL END',
+        'WHEN studentClassCoach.id IS NOT NULL THEN studentClassCoach.coachId ' +
+        'WHEN class.coachId IS NOT NULL THEN class.coachId ' +
+        'WHEN classTopic.coachId IS NOT NULL THEN classTopic.coachId ' +
+        'WHEN directLink.id IS NOT NULL THEN directLink.toId ' +
+        'ELSE NULL END',
         'coachId',
       )
       .addSelect(
         'CASE ' +
-          'WHEN studentClassCoach.id IS NOT NULL THEN 1 ' +
-          'WHEN class.coachId IS NOT NULL THEN 2 ' +
-          'WHEN classTopic.coachId IS NOT NULL THEN 3 ' +
-          'WHEN directLink.id IS NOT NULL THEN 4 ' +
-          'ELSE 5 END',
+        'WHEN studentClassCoach.id IS NOT NULL THEN 1 ' +
+        'WHEN class.coachId IS NOT NULL THEN 2 ' +
+        'WHEN classTopic.coachId IS NOT NULL THEN 3 ' +
+        'WHEN directLink.id IS NOT NULL THEN 4 ' +
+        'ELSE 5 END',
         'priority',
       )
       // Join to get the assignment's class and topic
@@ -273,7 +273,7 @@ export class UserLinkService {
           // 4. Direct coach relationship (lowest priority)
           qb.orWhere(
             'studentClassCoach.id IS NULL AND class.coachId IS NULL AND classTopic.coachId IS NULL ' +
-              'AND directLink.id IS NOT NULL',
+            'AND directLink.id IS NOT NULL',
           );
         }),
       )
@@ -433,7 +433,8 @@ export class UserLinkService {
 
       // Main WHERE clause - student is connected to this coach through any of the above methods
       .where(
-        '(class.active = :active AND class.deletedAt IS NULL AND (class.endAt IS NULL OR class.endAt >= :now))',
+        // '(class.active = :active AND class.deletedAt IS NULL AND (class.endAt IS NULL OR class.endAt >= :now))',
+        '(class.active = :active AND class.deletedAt IS NULL AND class.startAt <= :now AND (class.endAt IS NULL OR class.endAt >= :now))',
         {
           active: true,
           now: new Date(),
@@ -441,9 +442,9 @@ export class UserLinkService {
       )
       .andWhere(
         '(studentClassCoach.id = :coachId OR ' +
-          '(studentClassCoach.id IS NULL AND classCoach.id = :coachId) OR ' +
-          '(studentClassCoach.id IS NULL AND classCoach.id IS NULL AND classTopicCoach.id = :coachId) OR ' +
-          '(studentClassCoach.id IS NULL AND classCoach.id IS NULL AND classTopicCoach.id IS NULL AND linkedCoach.id = :coachId))',
+        '(studentClassCoach.id IS NULL AND classCoach.id = :coachId) OR ' +
+        '(studentClassCoach.id IS NULL AND classCoach.id IS NULL AND classTopicCoach.id = :coachId) OR ' +
+        '(studentClassCoach.id IS NULL AND classCoach.id IS NULL AND classTopicCoach.id IS NULL AND linkedCoach.id = :coachId))',
       )
 
       // Set parameters for the status filters

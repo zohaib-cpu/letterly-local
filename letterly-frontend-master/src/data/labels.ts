@@ -6,7 +6,7 @@ export const COACH_MENU_LABELS = {
   CLASSROOM_GUIDES: 'Classroom guides',
   CLASSROOM_GUIDES_ALL: 'All guides',
   STUDENTS: 'My students',
-  INSIGHTS: 'My insights',
+  INSIGHTS: 'Insights',
   BOOKMARKS: 'Bookmarks'
 } as const
 
