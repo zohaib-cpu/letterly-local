@@ -1,0 +1,244 @@
+### Letterly Backend API Testing
+### REST Client file for testing authentication and endpoints
+### Base URL: http://localhost:3001
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### === AUTHENTICATION ===
+### 1. Login with username and password to get JWT token
+# @name login
+ POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Expected response format:
+### {
+###   "id": "e458f498-00c1-7046-374d-7df579dac15c",
+###   "username": "e458f498-00c1-7046-374d-7df579dac15c",
+###   "email": "your-username@letterly.io",
+###   "organization": "test",
+###   "AccessToken": "eyJraWQiOiJoSEZrb1diRktPSG16b0NCYjN4bVRGTndyMlNoazhjVHJWSWRWUXk1TFpjPSIsImFsZyI6IlJTMjU2In0..."
+### }
+###
+### Copy the "AccessToken" value from the response for use in subsequent requests
+
+### === PROTECTED ENDPOINTS (requires JWT token) ===
+### Replace YOUR_JWT_TOKEN_HERE with the actual AccessToken from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### 2. Get Auth Events (Debug endpoint)
+GET {{baseUrl}}/static/auth-events
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === DASHBOARD ENDPOINTS (Role-Based Access) ===
+
+### 3. Get Administrator Dashboard (for Administrators, Super Admins, Letterly Admins)
+GET {{baseUrl}}/{{organization}}/dashboard/administrator
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. Get Student Dashboard (for Students, Parents, Guardians - will fail for admin users)
+GET {{baseUrl}}/{{organization}}/dashboard/student
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5. Get Letterly Administrator Dashboard (for Letterly Administrators only)
+GET {{baseUrl}}/letterly-administrator/dashboard
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === USER AND PROFILE ENDPOINTS ===
+
+### 6. Get User Profile (check your role here!)
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 7. Search functionality
+GET {{baseUrl}}/{{organization}}/search?query=test
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 8. Get Student Statistics (for students, parents, guardians, administrators)
+GET {{baseUrl}}/{{organization}}/statistics/student/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 9. Get Coach Statistics (coaches only)
+GET {{baseUrl}}/{{organization}}/statistics/coach/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 10. Get Coach Rubrics (coaches only)
+GET {{baseUrl}}/{{organization}}/statistics/coach/rubrics?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === PUBLIC ENDPOINTS (no authentication required) ===
+
+### 11. Get Programs (Single Purchase Page)
+GET {{baseUrl}}/single-purchase-page/programs
+Content-Type: {{contentType}}
+
+### 12. Get Courses (Single Purchase Page)
+GET {{baseUrl}}/single-purchase-page/courses
+Content-Type: {{contentType}}
+
+### 13. Get Classes (Single Purchase Page)
+GET {{baseUrl}}/single-purchase-page/classes
+Content-Type: {{contentType}}
+
+### 14. Create Auth Event (Public debug endpoint)
+POST {{baseUrl}}/static/auth-events
+Content-Type: {{contentType}}
+
+{
+  "organization": "{{organization}}",
+  "user": "{{username}}",
+  "event": "test-event",
+  "data": {
+    "timestamp": "{{$datetime iso8601}}",
+    "testType": "manual",
+    "source": "rest-client-basic"
+  }
+}
+
+### === ORGANIZATION-SPECIFIC ENDPOINTS ===
+
+### 15. Get Organization Configuration
+GET {{baseUrl}}/{{organization}}/organizations/configuration
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 16. Get Programs
+GET {{baseUrl}}/{{organization}}/programs
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 17. Get Student Assignments (admins, students, parents, guardians have access)
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 18. Get Admin Assignments (administrators only)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 19. Get Admin Coach View Assignments (administrators only)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 20. Get Knowledge Points (all users)
+GET {{baseUrl}}/{{organization}}/assignments/knowledge-points?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 21. Get Documents
+GET {{baseUrl}}/{{organization}}/documents?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === GLOBAL ENDPOINTS (no organization prefix) ===
+
+### 22. Get Global User Profile
+GET {{baseUrl}}/users/global/profile
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 23. URL Shortener - Get URL by code
+GET {{baseUrl}}/url/test-code
+Content-Type: {{contentType}}
+
+### 24. Create Short URL (requires x-token header, code is auto-generated)
+POST {{baseUrl}}/url
+Content-Type: {{contentType}}
+X-Token: letterly-password
+
+{
+  "url": "https://example.com"
+}
+
+### Expected response: { "code": "12345678", "url": "https://example.com", "full_url": "https://link.letterly.io/12345678", ... }
+
+### === TEST ENDPOINTS WITH DIFFERENT HEADERS ===
+
+### 25. Test with language header
+GET {{baseUrl}}/{{organization}}/dashboard/administrator
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+X-Lang: en
+
+### 26. Test with parent student ID header
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+X-Parent-Student-ID: student-123
+
+### === ERROR TESTING ===
+
+### 27. Test with invalid token
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer invalid-token-test
+Content-Type: {{contentType}}
+
+### 28. Test with expired token (use an old token)
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer YOUR_EXPIRED_TOKEN_HERE
+Content-Type: {{contentType}}
+
+### === LEGACY AUTHENTICATION (Access Code) ===
+
+### 29. Login with access code (legacy method)
+POST {{baseUrl}}/{{organization}}/auth/login/code
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "code": "super-turbo-tajny-secret"
+}
+
+### === MUX SIGNING KEYS ===
+
+### 30. Get Mux Signing Keys (for JWT generation)
+GET {{baseUrl}}/{{organization}}/mux/signing-keys
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === SWAGGER DOCUMENTATION ===
+
+### 31. Get API Documentation (if not in production)
+GET {{baseUrl}}/documentation
+Authorization: Basic bGV0dGVybHk6bGV0dGVybHktcGFzc3dvcmQ=
+
+### === USER ROLE REFERENCE ===
+###
+### USER_TYPE Values (what you'll see in your profile):
+### - ADMINISTRATOR = 0 (your current role)
+### - STUDENT = 1
+### - COACH = 2
+### - MASTER_COACH = 3
+### - PARENT = 4
+### - GUARDIAN = 5
+### - TEACHER = 6
+### - LETTERLY_ADMINISTRATOR = 7
+### - SUPER_ADMINISTRATOR = 8
+###
+### Dashboard Access by Role:
+### - /dashboard/administrator → ADMINISTRATOR (0), SUPER_ADMINISTRATOR (8), LETTERLY_ADMINISTRATOR (7)
+### - /dashboard/student → STUDENT (1), PARENT (4), GUARDIAN (5)
+### - /letterly-administrator/dashboard → LETTERLY_ADMINISTRATOR (7) only 

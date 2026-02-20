@@ -1,0 +1,4 @@
+export enum GLOBAL_SEARCH_FIELDS {
+  ASSIGNMENTS = 1,
+  CLASSES = 2,
+}

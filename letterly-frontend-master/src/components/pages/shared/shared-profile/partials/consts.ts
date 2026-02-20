@@ -1,0 +1,61 @@
+export const FORM_FIELD = {
+  FIRST_NAME: 'first_name',
+  LAST_NAME: 'last_name',
+  DATE_OF_BIRTH: 'date_of_birth',
+  EMAIL: 'email',
+  STREET: 'street',
+  STATE_PROVINCE: 'state_province',
+  CITY: 'city',
+  COUNTRY: 'country',
+  POSTAL_CODE: 'postal_code',
+  HOUSE_HOLD: 'house_hold',
+  PASSWORD: 'password',
+  OLD_PASSWORD: 'old_password',
+  NEW_PASSWORD: 'new_password',
+  CONFIRM_PASSWORD: 'confirm_new_password',
+  SAME_AS_BILLING_ADDRESS: 'same_as_billing_address',
+  RELATIONSHIP: 'relationship',
+  PRIMARY_CONTACT: 'primary_contact',
+  GUARDIAN_ID: 'guardian_id'
+} as const
+
+export const FORM_LABEL = {
+  [FORM_FIELD.FIRST_NAME]: 'First name',
+  [FORM_FIELD.LAST_NAME]: 'Last name',
+  [FORM_FIELD.DATE_OF_BIRTH]: 'Date of birth',
+  [FORM_FIELD.EMAIL]: 'Email',
+  [FORM_FIELD.COUNTRY]: 'Country',
+  [FORM_FIELD.CITY]: 'City',
+  [FORM_FIELD.STATE_PROVINCE]: 'State',
+  [FORM_FIELD.STREET]: 'Street',
+  [FORM_FIELD.POSTAL_CODE]: 'Postal code',
+  [FORM_FIELD.HOUSE_HOLD]: 'House hold',
+  [FORM_FIELD.PASSWORD]: 'Password',
+  [FORM_FIELD.OLD_PASSWORD]: 'Old password',
+  [FORM_FIELD.NEW_PASSWORD]: 'New password',
+  [FORM_FIELD.CONFIRM_PASSWORD]: 'Confirm password',
+  [FORM_FIELD.RELATIONSHIP]: 'Relationship',
+  [FORM_FIELD.PRIMARY_CONTACT]: 'Primary contact',
+  [FORM_FIELD.SAME_AS_BILLING_ADDRESS]: 'Use same billing address',
+  [FORM_FIELD.GUARDIAN_ID]: 'Guardian ID'
+} as const
+
+export const FORM_PLACEHOLDER = {
+  [FORM_FIELD.FIRST_NAME]: 'Enter first name',
+  [FORM_FIELD.LAST_NAME]: 'Enter last name',
+  [FORM_FIELD.DATE_OF_BIRTH]: 'Enter date of birth',
+  [FORM_FIELD.EMAIL]: 'Enter email address',
+  [FORM_FIELD.COUNTRY]: 'Select country',
+  [FORM_FIELD.CITY]: 'Select city',
+  [FORM_FIELD.STATE_PROVINCE]: 'Select state',
+  [FORM_FIELD.STREET]: 'Enter street address',
+  [FORM_FIELD.POSTAL_CODE]: 'Enter postal code',
+  [FORM_FIELD.HOUSE_HOLD]: 'Enter household',
+  [FORM_FIELD.PASSWORD]: 'Your password',
+  [FORM_FIELD.OLD_PASSWORD]: 'Your old password',
+  [FORM_FIELD.NEW_PASSWORD]: 'Your new password',
+  [FORM_FIELD.CONFIRM_PASSWORD]: 'Confirm new password',
+  [FORM_FIELD.RELATIONSHIP]: 'Select your relationship',
+  CITY_STATE_FIRST: 'Select state first',
+  STATE_COUNTRY_FIRST: 'Select country first'
+} as const

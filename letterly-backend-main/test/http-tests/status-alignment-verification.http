@@ -1,0 +1,165 @@
+### Status Alignment Verification Test
+### This file tests that admin assignment overview and student assignment status matrix
+### return the same assignment status values for consistency verification
+### Base URL: http://localhost:3001
+
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### Test Configuration - Update these with real IDs from your database
+@classId = 115
+@classTopicId = 345
+@studentId = 2341
+@assignmentId = 1001
+
+### === AUTHENTICATION ===
+### 1. Login with admin credentials to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === DISCOVERY ENDPOINTS (to find real IDs) ===
+
+### 2. Get Classes (to find a real classId)
+# @name getClasses
+GET {{baseUrl}}/{{organization}}/classes?take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3. Get Class Students (to find real student IDs)
+# @name getStudents
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. Get Class Topics (to find real classTopicId)
+# @name getClassTopics
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics?take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5. Get Assignments for Class Topic (to find real assignment IDs)
+# @name getAssignments
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin?take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === STATUS COMPARISON TESTS ===
+
+### 6. Get Student Assignment Status Matrix (Student Chart API)
+### This returns the status that appears in the student assignment chart
+# @name statusMatrix
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [{{studentId}}],
+  "assignmentIds": [{{assignmentId}}]
+}
+
+### Expected statusMatrix response format:
+### {
+###   "statusMatrix": [
+###     {
+###       "studentId": 2341,
+###       "assignmentId": 1001,
+###       "status": "Draft 1",  <-- This should match admin overview
+###       "hasSubmission": true,
+###       "feedbackComplete": false
+###     }
+###   ]
+### }
+
+### 7. Get Admin Assignment Overview (Admin Modal API)
+### This returns the status that appears in the admin assignment modal
+# @name adminOverview
+GET {{baseUrl}}/{{organization}}/assignments/admin/{{assignmentId}}/overview?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected adminOverview response format:
+### {
+###   "assignmentId": "1001",
+###   "assignmentStatus": "Draft 1",  <-- This should match status matrix
+###   "submissionStatus": "due soon",
+###   "feedbackStatus": "awaiting feedback"
+### }
+
+### === VERIFICATION TESTS WITH MULTIPLE ASSIGNMENTS ===
+
+### 8. Test Multiple Assignments - Status Matrix
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [{{studentId}}]
+}
+
+### 9. Test Assignment Overview for Different Statuses
+### Test assignment with "Completed" status
+GET {{baseUrl}}/{{organization}}/assignments/admin/1002/overview
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 10. Test Assignment Overview for Different Statuses
+### Test assignment with "Feedback 1" status
+GET {{baseUrl}}/{{organization}}/assignments/admin/1003/overview
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === EXPECTED STATUS VALUES (should be identical) ===
+### Both APIs should return these exact status values:
+### - "Not Started"
+### - "Draft 1", "Draft 2", "Draft 3"
+### - "Feedback 1", "Feedback 2", "Feedback 3"
+### - "Completed"
+### - "To Be Published"
+### - "Published"
+### - "Plagiarized"
+
+### === VERIFICATION CHECKLIST ===
+### ✅ Status Matrix API returns: statusMatrix[].status = "Draft 1"
+### ✅ Admin Overview API returns: assignmentStatus = "Draft 1"
+### ✅ Both APIs use assignmentOverallStatusType.displayText
+### ✅ Status values are identical between both endpoints
+### ✅ Badge colors will match in frontend (both use getBadgeVariant)
+
+### === DEBUGGING ENDPOINTS ===
+
+### 11. Get Assignment Status Types (to see all possible status values)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=50&include=status
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 12. Test with Different Student (if available)
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2342, 2343]
+}
+
+### === NOTES FOR MANUAL VERIFICATION ===
+### 1. Run steps 6 and 7 with the same assignmentId and studentId
+### 2. Compare the "status" field from step 6 with "assignmentStatus" from step 7
+### 3. They should be identical (e.g., both "Draft 1" or both "Completed")
+### 4. If they differ, the fix needs adjustment
+### 5. Test with multiple assignments to verify consistency across different statuses
+### 6. The submissionStatus and feedbackStatus in admin overview are different fields (timing-based)

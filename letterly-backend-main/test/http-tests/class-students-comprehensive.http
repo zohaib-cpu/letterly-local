@@ -1,0 +1,263 @@
+### Class Students API - Comprehensive Test Suite
+### Testing the new GET /classes/:id/students endpoint
+### Author: AI Assistant
+### Date: 2025-08-14
+### Base URL: http://localhost:3001
+
+### === CONFIGURATION ===
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@adminUsername = {{username}}
+@adminPassword = {{password}}
+@contentType = {{contentType}}
+
+### NOTE: Ensure you have:
+### 1. Created http-client.private.env.json with your credentials
+### 2. Selected environment (dev/staging/production) in VS Code REST Client status bar
+
+# Test data - adjust these IDs based on your test database
+@validClassId = 1
+@classWithNoStudents = 2
+@invalidClassId = 999999
+
+### === AUTHENTICATION SETUP ===
+
+### Admin Login
+# @name adminLogin
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-class-students
+
+{
+  "username": "{{adminUsername}}",
+  "password": "{{adminPassword}}"
+}
+
+@adminToken = {{adminLogin.response.body.AccessToken}}
+
+### === MAIN FUNCTIONALITY TESTS ===
+
+### Test 1: Get students for a class with enrolled students
+### Expected: 200 OK with array of student objects
+# @name getStudentsSuccess
+GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### Test 2: Get students for a class with no students
+### Expected: 200 OK with empty array
+# @name getStudentsEmpty
+GET {{baseUrl}}/{{organization}}/classes/{{classWithNoStudents}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### === ERROR HANDLING TESTS ===
+
+### Test 3: Non-existent class ID
+### Expected: 404 Not Found
+# @name getStudentsNotFound
+GET {{baseUrl}}/{{organization}}/classes/{{invalidClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### Test 4: Invalid class ID format
+### Expected: 400 Bad Request
+# @name getStudentsInvalidFormat
+GET {{baseUrl}}/{{organization}}/classes/abc/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### Test 5: Missing authentication
+### Expected: 401 Unauthorized
+# @name getStudentsNoAuth
+GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Content-Type: {{contentType}}
+
+### Test 6: Invalid JWT token
+### Expected: 401 Unauthorized
+# @name getStudentsInvalidToken
+GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Authorization: Bearer invalid.jwt.token
+Content-Type: {{contentType}}
+
+### === AUTHORIZATION TESTS ===
+
+### Test 7: Test with different user roles (if available)
+### Note: Uncomment and adjust credentials if you have different user types
+
+# Coach Login (if available)
+# # @name coachLogin
+# POST {{baseUrl}}/{{organization}}/auth/login/username-password
+# Content-Type: {{contentType}}
+# X-Browser-ID: test-browser-coach
+# 
+# {
+#   "username": "coach@letterly.com",
+#   "password": "your-password"
+# }
+# 
+# @coachToken = {{coachLogin.response.body.AccessToken}}
+# 
+# # @name getStudentsAsCoach
+# GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+# Authorization: Bearer {{coachToken}}
+# Content-Type: {{contentType}}
+
+### === DATA VALIDATION TESTS ===
+
+### Test 8: Verify response structure and data types
+### This test should be run after Test 1 to verify the response structure
+### Expected student object structure:
+### {
+###   "id": number,
+###   "firstName": string,
+###   "lastName": string,
+###   "fullUserName": string,
+###   "userType": {
+###     "id": number,
+###     "code": "STUDENT"
+###   }
+### }
+
+### Test 9: Compare with regular class endpoint
+### The regular class endpoint should NOT include students
+# @name getClassWithoutStudents
+GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### === PERFORMANCE AND EDGE CASE TESTS ===
+
+### Test 10: Large class ID (boundary testing)
+# @name getStudentsLargeId
+GET {{baseUrl}}/{{organization}}/classes/2147483647/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### Test 11: Zero class ID
+# @name getStudentsZeroId
+GET {{baseUrl}}/{{organization}}/classes/0/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### Test 12: Negative class ID
+# @name getStudentsNegativeId
+GET {{baseUrl}}/{{organization}}/classes/-1/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### === HTTP METHOD VALIDATION ===
+
+### Test 13: POST method (should not be allowed)
+# @name postStudentsEndpoint
+POST {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "test": "data"
+}
+
+### Test 14: PUT method (should not be allowed)
+# @name putStudentsEndpoint
+PUT {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "test": "data"
+}
+
+### Test 15: DELETE method (should not be allowed)
+# @name deleteStudentsEndpoint
+DELETE {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### === ORGANIZATION ISOLATION TESTS ===
+
+### Test 16: Different organization context
+### This tests multi-tenant isolation
+# @name getDifferentOrgStudents
+GET {{baseUrl}}/different-org/classes/{{validClassId}}/students
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+### === STRESS TESTS (Optional - for performance testing) ===
+
+### Test 17: Multiple rapid requests (uncomment for stress testing)
+# # @name rapidRequest1
+# GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+# Authorization: Bearer {{adminToken}}
+# Content-Type: {{contentType}}
+# 
+# # @name rapidRequest2
+# GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+# Authorization: Bearer {{adminToken}}
+# Content-Type: {{contentType}}
+# 
+# # @name rapidRequest3
+# GET {{baseUrl}}/{{organization}}/classes/{{validClassId}}/students
+# Authorization: Bearer {{adminToken}}
+# Content-Type: {{contentType}}
+
+### === TEST RESULT EXPECTATIONS ===
+###
+### ✅ SUCCESS CASES:
+### Test 1: Should return 200 with array of student objects
+### Test 2: Should return 200 with empty array []
+### Test 9: Should return class data without students field
+###
+### ❌ ERROR CASES:
+### Test 3: Should return 404 with error message
+### Test 4: Should return 400 with validation error
+### Test 5: Should return 401 unauthorized
+### Test 6: Should return 401 unauthorized
+### Test 10-12: Should return 404 or 400 depending on validation
+### Test 13-15: Should return 404 or 405 method not allowed
+### Test 16: Should return 404 or empty array (depending on implementation)
+###
+### 📋 VALIDATION CHECKLIST:
+### □ Response contains only students enrolled in the specific class
+### □ Students are ordered by firstName, then lastName
+### □ Only active students are returned (not deleted/suspended)
+### □ All required fields are present in student objects
+### □ User type is correctly set to "STUDENT"
+### □ Multi-tenant isolation works correctly
+### □ Proper HTTP status codes are returned
+### □ Error messages are descriptive and helpful
+### □ Performance is acceptable (< 1000ms for typical class sizes)
+### □ No sensitive data is exposed in responses
+###
+### 🐛 DEBUGGING GUIDE:
+### 
+### If Test 1 returns empty array:
+### - Check if students are enrolled in the class
+### - Verify user_link table has STUDENT_CLASS relationships
+### - Ensure students are active (not soft deleted)
+###
+### If Test 3 returns 200 instead of 404:
+### - Check class access validation logic
+### - Verify organization filtering is working
+###
+### If authentication tests fail:
+### - Verify JWT token is valid and not expired
+### - Check user permissions and roles
+### - Ensure organization context matches
+###
+### Database queries for debugging:
+### -- Check if class exists
+### SELECT * FROM class WHERE id = {{validClassId}};
+### 
+### -- Check students in class
+### SELECT u.id, u.first_name, u.last_name, u.full_user_name
+### FROM user u
+### JOIN user_link ul ON ul.from_id = u.id
+### JOIN user_link_type ult ON ul.user_link_type_id = ult.id
+### JOIN user_link_status uls ON ul.user_link_status_id = uls.id
+### WHERE ul.to_id = {{validClassId}} 
+###   AND ult.code = 'STUDENT_CLASS' 
+###   AND uls.code = 'ACTIVE'
+###   AND u.deleted_at IS NULL;

@@ -1,0 +1,82 @@
+### Letterly Backend Class Filter Testing
+### Testing the new class filter with combined program + course + class names
+### 
+### ENVIRONMENT SETUP:
+### 1. Select environment in VS Code REST Client status bar: dev | staging | production
+### 2. Credentials are loaded from http-client.private.env.json (gitignored)
+### 3. Configuration loaded from http-client.env.json
+###
+### Variables (loaded from environment files)
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### === AUTHENTICATION ===
+### 1. Login with username and password to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Get JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === CLASS FILTER TESTING ===
+
+### 2. Test Admin Filters Endpoint (should include classesWithProgramCourse)
+GET {{baseUrl}}/static/filters/admin?organization={{organization}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2b. Test Admin Filters Endpoint WITH INACTIVE CLASSES (should include Wojciech-Test)
+GET {{baseUrl}}/static/filters/admin?organization={{organization}}&includeInactive=true
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected response should now include a "classesWithProgramCourse" field with entries like:
+### {
+###   "id": 123,
+###   "code": "Math Program - Algebra Course - Class A",
+###   "name": "Math Program - Algebra Course - Class A", 
+###   "display": "Math Program - Algebra Course - Class A"
+### }
+
+### 3. Test Regular Filters Endpoint (for comparison)
+GET {{baseUrl}}/static/filters?organization={{organization}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === DATA QUALITY IMPROVEMENTS ===
+
+### FIXED ISSUES in classesWithProgramCourse response:
+
+### 1. ✅ DUPLICATE CLASS IDs ELIMINATED
+###    - Each class ID now appears only once in the results
+###    - Classes associated with multiple courses show only the first alphabetical program-course combination
+###    - No more confusion from same ID appearing with different names
+
+### 2. ✅ TEST DATA FILTERED OUT  
+###    - Classes containing "test" or "testclass" (case-insensitive) are excluded
+###    - Remove the LIKE filters in classes.service.ts if test data is needed
+
+### 3. ✅ CONSISTENT NAMING STRUCTURE
+###    - Format: "Program Name - Course Name - Class Name" (when all exist)
+###    - Format: "Course Name - Class Name" (when no program)
+###    - Format: "Program Name - Class Name" (when no course)
+###    - Format: "Class Name" (when neither program nor course)
+
+### 4. ✅ ACTIVE DATA ONLY
+###    - Only includes active, non-archived classes
+###    - Only includes active courses and programs
+###    - Ensures data quality and relevance
+
+### 5. ✅ PROPER SORTING
+###    - Results sorted alphabetically by display name
+###    - Consistent ordering for better UX

@@ -1,0 +1,21 @@
+CHANGELOG.md
+README.md
+
+# codebase
+src/hooks/query/index.ts
+src/hooks/suspense-query/index.ts
+
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+public/mockServiceWorker.js
+/out/
+
+# misc
+.idea
+.github
+.husky
+.yarn
+.DS_Store

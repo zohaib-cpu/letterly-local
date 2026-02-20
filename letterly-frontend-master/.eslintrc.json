@@ -1,0 +1,90 @@
+{
+  "env": {
+    "browser": true,
+    "es2021": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "plugin:react/recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier",
+    "next"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaFeatures": {
+      "jsx": true
+    },
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "plugins": [
+    "@typescript-eslint",
+    "prettier",
+    "no-relative-import-paths",
+    "import",
+    "unused-imports"
+  ],
+  "rules": {
+    "react-hooks/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "prettier/prettier": ["error"],
+    "spaced-comment": "error",
+    "quotes": [2, "single", { "avoidEscape": true, "allowTemplateLiterals": true }],
+    "import/no-duplicates": ["error"],
+    "import/no-extraneous-dependencies": ["error"],
+    "react/prop-types": "off",
+    "react/display-name": "off",
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/no-unnecessary-condition": "off",
+    "unused-imports/no-unused-imports": "error",
+    "react-hooks/rules-of-hooks": "error",
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ],
+    "react/no-unused-prop-types": "error",
+    "react/jsx-uses-vars": "error",
+    "react/jsx-uses-react": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts", "src/**/*.tsx"],
+      "parserOptions": {
+        "project": ["./tsconfig.json"]
+      },
+      "rules": {
+        // "@typescript-eslint/no-unnecessary-condition": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": []
+          }
+        ],
+        "import/default": "off",
+        "import/no-anonymous-default-export": "off",
+        "import/no-named-as-default-member": "off",
+        "import/no-named-as-default": "off"
+      }
+    },
+    {
+      "files": ["src/features/*/index.ts", "src/features/*/index.tsx"],
+      "parserOptions": {
+        "project": ["./tsconfig.json"]
+      },
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": ["../*"] }]
+      }
+    }
+  ],
+  "settings": {
+    "import/parsers": {
+      "@typescript-eslint/parser": [".ts", ".tsx"]
+    },
+    "import/resolver": {
+      "typescript": {
+        "alwaysTryTypes": true
+      }
+    }
+  }
+}

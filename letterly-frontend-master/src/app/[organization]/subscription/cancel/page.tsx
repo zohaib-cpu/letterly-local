@@ -1,0 +1,58 @@
+'use client'
+
+import React from 'react'
+import Link from 'next/link'
+import { useOrganization } from '@/hooks/useOrganization'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { XCircle, ArrowLeft } from 'lucide-react'
+
+export default function SubscriptionCancelPage() {
+  const { organization } = useOrganization()
+
+  return (
+    <div className="container mx-auto px-4 py-16 max-w-2xl">
+      <div className="mb-6">
+        <Button variant="outlined" asChild>
+          <Link href={`/${organization}/student/profile?activeTab=subscription`}>
+            <span className="flex items-center">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Subscription
+            </span>
+          </Link>
+        </Button>
+      </div>
+      <Card>
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+              <XCircle className="w-10 h-10 text-gray-600" />
+            </div>
+          </div>
+          <CardTitle className="text-2xl">Checkout Cancelled</CardTitle>
+          <CardDescription className="text-base mt-2">
+            Your subscription checkout was cancelled. No charges were made.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="bg-gray-50 rounded-lg p-4">
+            <p className="text-sm text-gray-600">
+              If you changed your mind, you can return to the subscription page to try again. We're
+              here to help if you have any questions!
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+            <Button asChild>
+              <Link href={`/${organization}/student/profile?activeTab=subscription`}>
+                Return to Subscription
+              </Link>
+            </Button>
+            <Button variant="outlined" asChild>
+              <Link href={`/${organization}/student`}>Go to Dashboard</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

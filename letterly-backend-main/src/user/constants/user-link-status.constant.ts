@@ -1,0 +1,7 @@
+export enum USER_LINK_STATUS {
+  ACTIVE = 1,
+  INACTIVE = 2,
+  SUSPENDED = 3,
+  PENDING = 4,
+  INVITED = 5,
+}

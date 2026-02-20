@@ -1,0 +1,158 @@
+### Student Assignment Status Matrix API Testing
+### REST Client file for testing the new status matrix endpoint
+### Base URL: http://localhost:3001
+
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### === AUTHENTICATION ===
+### 1. Login with username and password to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Expected response format:
+### {
+###   "AccessToken": "eyJraWQiOiJoSEZrb1diRktPSG16b0NCYjN4bVRGTndyMlNoazhjVHJWSWRWUXk1TFpjPSIsImFsZyI6IlJTMjU2In0..."
+### }
+###
+### Copy the "AccessToken" value from the response for use in subsequent requests
+
+### === PROTECTED ENDPOINTS (requires JWT token) ===
+### Replace YOUR_JWT_TOKEN_HERE with the actual AccessToken from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === CLASS AND STUDENT DATA ENDPOINTS ===
+
+### 2. Get Classes (to find classId)
+GET {{baseUrl}}/{{organization}}/classes?take=50
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3. Get Class Students (to find student IDs for classId=115)
+GET {{baseUrl}}/{{organization}}/classes/115/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. Get Class Topics (to find classTopicId for classId=115)
+GET {{baseUrl}}/{{organization}}/classes/115/class-topics?take=50
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5. Get Assignments for Class Topic (to find assignment IDs for classTopicId=345)
+GET {{baseUrl}}/{{organization}}/classes/115/class-topics/345/assignments/admin
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === STUDENT ASSIGNMENT STATUS MATRIX ENDPOINT ===
+
+### 6. Get Student Assignment Status Matrix (NEW ENDPOINT)
+### This is the main endpoint we're testing
+### Replace student IDs with actual IDs from step 3
+### Replace assignment IDs with actual IDs from step 5 (optional)
+POST {{baseUrl}}/{{organization}}/classes/115/class-topics/345/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2341, 2342, 2343],
+  "assignmentIds": [1001, 1002, 1003]
+}
+
+### Expected response format:
+### {
+###   "students": [
+###     {
+###       "id": 2341,
+###       "firstName": "John",
+###       "lastName": "Doe",
+###       "email": "john.doe@example.com"
+###     }
+###   ],
+###   "assignments": [
+###     {
+###       "id": 1001,
+###       "assignmentName": "Essay Assignment 1",
+###       "assignmentType": {
+###         "assignmentType": "Essay",
+###         "code": "ESSAY"
+###       }
+###     }
+###   ],
+###   "statusMatrix": [
+###     {
+###       "studentId": 2341,
+###       "assignmentId": 1001,
+###       "status": "Draft 1",
+###       "hasSubmission": true,
+###       "feedbackComplete": false,
+###       "latestSubmissionAt": "2023-10-26T10:00:00Z",
+###       "submissionCount": 1
+###     }
+###   ]
+### }
+
+### 7. Test with minimal request (only studentIds required)
+POST {{baseUrl}}/{{organization}}/classes/115/class-topics/345/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2341]
+}
+
+### 8. Test with empty studentIds (should return validation error)
+POST {{baseUrl}}/{{organization}}/classes/115/class-topics/345/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": []
+}
+
+### 9. Test with invalid classId (should return 404 or error)
+POST {{baseUrl}}/{{organization}}/classes/999/class-topics/345/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2341]
+}
+
+### 10. Test with invalid classTopicId (should return 404 or error)
+POST {{baseUrl}}/{{organization}}/classes/115/class-topics/999/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2341]
+}
+
+### === DEBUGGING ENDPOINTS ===
+
+### 11. Test different class topic (classTopicId=346)
+POST {{baseUrl}}/{{organization}}/classes/115/class-topics/346/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "studentIds": [2341, 2342]
+}
+
+### === NOTES ===
+### 1. Make sure to run the login request first to get the JWT token
+### 2. Update studentIds with actual student IDs from your database
+### 3. Update assignmentIds with actual assignment IDs (optional parameter)
+### 4. The endpoint should return real assignment status data based on submissions
+### 5. Status values include: Not Started, Draft 1, Feedback 1, Draft 2, Feedback 2, Draft 3, Completed, To Be Published, Published, Plagiarized

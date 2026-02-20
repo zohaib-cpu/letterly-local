@@ -1,0 +1,4 @@
+export enum DOCUMENT_LINK_STATUS_TYPE {
+  NOT_VIEWED = 1,
+  DOWNLOADED = 2,
+}

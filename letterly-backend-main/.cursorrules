@@ -1,0 +1,247 @@
+# Letterly Backend - AI Assistant Rules
+
+## Backend Overview
+This is the NestJS TypeScript backend API for the Letterly educational platform, providing multi-tenant services for organizations, users, assignments, classes, and more.
+
+## Workspace Context
+**Important**: This `letterly-backend/` folder is part of a larger VS Code workspace that includes multiple projects:
+- `letterly-backend/` - This NestJS TypeScript API (current context)
+- `Frontend/` - Next.js React application 
+- `Infrastructure/` - AWS deployment configurations
+
+When working in this environment:
+- Be aware that file paths and references may need to account for the letterly-backend/ prefix
+- Terminal commands should be run from within the letterly-backend/ directory unless otherwise specified
+- The AI assistant should check the current working directory and navigate appropriately
+- Cross-project references should use relative paths from the workspace root
+- Each folder has its own package.json, dependencies, and build processes
+
+## Project Structure
+```
+letterly-backend/
+├── src/
+│   ├── app.module.ts           # Main application module
+│   ├── main.ts                 # Application bootstrap
+│   ├── auth/                   # Authentication & authorization
+│   ├── user/                   # User management
+│   ├── organizations/          # Multi-tenant organization context
+│   ├── assignments/            # Assignment creation & management
+│   ├── classes/                # Class and course management
+│   ├── documents/              # Document handling & storage
+│   ├── common/                 # Shared utilities & components
+│   ├── config/                 # Configuration files
+│   └── [other modules]/        # Feature-specific modules
+├── migrations/                 # Database migrations
+├── scripts/                    # Utility scripts
+└── test/                       # Test files
+```
+
+## Development Workflow
+
+### Package Management
+- **Use NPM exclusively** (standard for NestJS projects)
+- Commands: `npm install`, `npm run start:dev`, `npm run build`
+- Never use yarn in the backend
+
+### Pre-commit Checks
+- Husky pre-commit runs staged checks only:
+  - `lint-staged` for ESLint fix and Prettier format on staged files
+  - Fast staged type-check via `tsc-files` (`npm run typecheck:staged`)
+- Do not run full test suite on pre-commit; use CI or manual runs when needed
+- Prettier is configured to ignore `.http` and `.rest` files to avoid breaking REST client payloads
+- For risky or large changes, run a full build locally: `npm run build`
+
+### Git Strategy
+- Use feature branches (e.g., `jr/feature-name`)
+- Write descriptive commit messages with conventional commits
+- **DO NOT auto-commit** - always ask for user confirmation first
+- Include detailed explanations in commit messages
+
+### Database Management
+- Generate migrations: `npm run migration:generate --name=migration_name`
+- Run migrations: `npm run migration:run`
+- Never modify entities without corresponding migrations
+
+## NestJS Architecture Patterns
+
+### Module Structure
+- Each feature has its own module (auth, user, assignments, etc.)
+- Modules contain: controllers/, services/, dto/, entities/, decorators/
+- Use dependency injection consistently
+- Apply proper module boundaries
+
+### Controllers
+- Use NestJS decorators (@Controller, @Get, @Post, etc.)
+- Apply @UseOrganization() for multi-tenant endpoints
+- Use @UseUser() for user context
+- Include Swagger documentation (@ApiTags, @ApiOperation)
+- Apply proper guards and interceptors
+
+### Services
+- Use @Injectable() decorator
+- Implement business logic, not in controllers
+- Use TypeORM repositories for database operations
+- Apply proper error handling and logging
+- Follow single responsibility principle
+
+### DTOs (Data Transfer Objects)
+- Use class-validator decorators for validation
+- Separate DTOs for create, update, and response operations
+- Apply proper TypeScript typing
+- Use mapped types for extending base DTOs
+
+### Entities
+- Use TypeORM decorators (@Entity, @Column, @ManyToOne, etc.)
+- Follow DB_TABLES constants for naming
+- Include audit fields (createdAt, updatedAt, deletedAt)
+- Implement proper relationships and indexing
+
+## Database Guidelines
+
+### TypeORM Best Practices
+- Use PostgreSQL with master-slave replication
+- Apply proper transaction handling
+- Use repository pattern consistently
+- Implement soft delete with deletedAt timestamps
+
+### Migration Management
+- Create migrations for all schema changes
+- Test migrations in development first
+- Include rollback strategies
+- Document breaking changes
+
+## Multi-Tenant Architecture
+
+### Organization Context
+- Apply @UseOrganization() decorator for tenant-scoped endpoints
+- Use OrganizationContext service for current organization
+- Filter all queries by organization when appropriate
+- Maintain strict tenant isolation
+
+### User Context
+- Apply @UseUser() decorator for user-scoped operations
+- Use UserContext service for current user
+- Implement proper user type checking with @UserType decorator
+- Handle role-based permissions (ADMINISTRATOR, STUDENT, etc.)
+
+## Security Guidelines
+
+### Authentication & Authorization
+- JWT tokens with AWS Cognito integration
+- Role-based access control with USER_TYPE constants
+- Apply proper guards (JwtGuard, RolesGuard)
+- Use throttling with @Throttle decorator
+
+### Input Validation
+- Use class-validator decorators in DTOs
+- Apply ValidationPipe globally with whitelist: true
+- Sanitize all user inputs
+- Implement proper type checking and transformation
+
+### API Security
+- Apply CORS configuration appropriately
+- Use environment variables for sensitive data
+- Implement proper error handling without information leakage
+- Apply rate limiting and request throttling
+
+## Third-Party Integrations
+
+### AWS Services
+- **S3**: File storage with pre-signed URLs
+- **Cognito**: User authentication and management
+- **SES**: Email delivery service
+- **Elastic Beanstalk**: Application deployment
+
+### External APIs
+- **OpenAI**: AI-powered assignment generation and feedback
+- **Stripe**: Payment processing and subscription management
+- **Mux**: Video streaming and processing
+- **Sentry**: Error tracking and performance monitoring
+
+## Performance Guidelines
+
+### Database Optimization
+- Use proper indexing strategies
+- Implement efficient queries with joins
+- Apply pagination for large result sets
+- Use read replicas for heavy read operations
+- Monitor slow queries and optimize
+
+### Caching Strategy
+- Use CacheManager for Redis caching
+- Cache frequently accessed data
+- Implement proper cache invalidation
+- Use cache for session and user data
+
+## Testing Standards
+
+### Testing Strategy
+- Use Jest for unit testing
+- Test business logic in services thoroughly
+- Mock external dependencies (AWS, Stripe, etc.)
+- Test error conditions and edge cases
+- Use separate test database
+
+### API Testing
+- Test all endpoints with proper authentication
+- Validate multi-tenant data isolation
+- Test rate limiting and security measures
+- Use Supertest for integration testing
+
+### HTTP Test Files
+- **Location**: `test/http-tests/` folder contains .http files for API testing
+- **Purpose**: Manual API testing with authentication tokens and request examples
+- **Authentication**: Includes auth token handling and login flows for testing
+- **Usage**: Use these files to test API changes and verify endpoint functionality
+- **Maintenance**: Keep HTTP test files updated when making API changes
+- **Benefits**: Quick manual testing of endpoints with proper auth context
+- **IDE Integration**: Compatible with VS Code REST Client extension for direct testing
+ - **Formatting**: Excluded from Prettier (`.prettierignore` covers `*.http`/`*.rest`); do not auto-format
+
+## Code Quality Standards
+
+### TypeScript Best Practices
+- Strict mode enabled
+- No `any` types without justification
+- Proper interface definitions
+- Use utility types appropriately
+- Implement proper error types
+
+### Documentation Requirements
+- Keep Swagger documentation current
+- Document all DTOs and endpoints
+- Comment complex business logic
+- Include example requests/responses
+- Document error conditions
+
+## Deployment & Infrastructure
+
+### AWS Elastic Beanstalk
+- Environment-specific configurations
+- Health check endpoints
+- Proper logging configuration
+- Auto-scaling policies
+
+### Environment Management
+- Use ConfigService for environment variables
+- Separate staging and production environments
+- Secure sensitive configuration
+- Document environment requirements
+
+## AI Assistant Guidelines
+
+### Core Principles
+1. **Preserve Functionality**: Never break existing features
+2. **Follow NestJS Patterns**: Use established architectural patterns
+3. **Ask Before Committing**: Always request confirmation before git operations
+4. **Multi-Tenant Aware**: Always consider organization context
+5. **Type Safety**: Maintain strict TypeScript compliance
+
+### Development Focus
+- Understand multi-tenant implications of changes
+- Test with multiple organizations
+- Consider performance impact on large datasets
+- Maintain API backward compatibility
+- Follow established service patterns
+
+Remember: This is a production NestJS backend serving real educational institutions. Every change must maintain data integrity, tenant isolation, and system reliability.

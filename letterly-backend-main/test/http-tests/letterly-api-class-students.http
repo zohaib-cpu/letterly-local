@@ -1,0 +1,310 @@
+### Letterly Backend API Class Students Testing
+### REST Client file for testing class students endpoints
+### Tests the new GET /classes/:id/students endpoint
+### Base URL: http://localhost:3001
+
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+@classId = 1
+@invalidClassId = 999999
+@nonExistentClassId = 0
+
+### === AUTHENTICATION ===
+### Login to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === CLASS STUDENTS ENDPOINT TESTS ===
+
+### 1. Get Students for Valid Class - Main Test Case
+# @name getClassStudents
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected Response:
+### [
+###   {
+###     "id": 123,
+###     "firstName": "John",
+###     "lastName": "Doe",
+###     "fullUserName": "john.doe@example.com",
+###     "userType": {
+###       "id": 1,
+###       "code": "STUDENT"
+###     }
+###   }
+### ]
+
+### 2. Test with Invalid Class ID (should return 404)
+# @name getStudentsInvalidClass
+GET {{baseUrl}}/{{organization}}/classes/{{invalidClassId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: 404 Not Found - Class with ID "999999" not found
+
+### 3. Test with Non-existent Class ID (should return 404)
+# @name getStudentsNonExistentClass
+GET {{baseUrl}}/{{organization}}/classes/{{nonExistentClassId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: 404 Not Found - Class with ID "0" not found
+
+### 4. Test without Authentication (should return 401)
+# @name getStudentsNoAuth
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Content-Type: {{contentType}}
+
+### Expected: 401 Unauthorized
+
+### 5. Test with Invalid JWT Token (should return 401)
+# @name getStudentsInvalidAuth
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer invalid-jwt-token-here
+Content-Type: {{contentType}}
+
+### Expected: 401 Unauthorized
+
+### === ROLE-BASED ACCESS TESTS ===
+### The endpoint should be accessible to: ADMINISTRATOR, SUPER_ADMINISTRATOR, LETTERLY_ADMINISTRATOR, COACH
+
+### 6. Test as Coach (if you have coach credentials)
+### @coachUsername = {{username}}
+### @coachPassword = {{password}}
+@coachUsername = {{username}}
+@coachPassword = {{password}}
+
+# @name coachLogin
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+@coachJwtToken = {jwtToken}
+
+# @name getStudentsAsCoach
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{coachJwtToken}}
+Content-Type: {{contentType}}
+
+### === COACH ACCESS SCENARIOS ===
+### Test both types of coach access to ensure the fix works correctly
+
+### 6a. Test Coach with Direct Class Assignment (class.coachId)
+### This scenario was broken before the fix - coach assigned directly to class via coachId field
+### but without any topic-based relationships would get 403 error
+@directCoachClassId = 2
+@directCoachUsername = {{username}}
+@directCoachPassword = {{password}}
+
+# @name directCoachLogin
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id-direct-coach
+
+{
+  "username": "{{directCoachUsername}}",
+  "password": "{{directCoachPassword}}"
+}
+
+@directCoachJwtToken = {{directCoachLogin.response.body.AccessToken}}
+
+# @name getStudentsAsDirectCoach
+GET {{baseUrl}}/{{organization}}/classes/{{directCoachClassId}}/students
+Authorization: Bearer {{directCoachJwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: Should return students array (not 403) - this validates the fix
+### The coach should have access because class.coachId = directCoach.id
+
+### 6b. Test Coach with Topic-Based Relationships Only
+### This scenario was already working before the fix
+@topicCoachClassId = 3
+@topicCoachUsername = {{username}}
+@topicCoachPassword = {{password}}
+
+# @name topicCoachLogin
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id-topic-coach
+
+{
+  "username": "{{topicCoachUsername}}",
+  "password": "{{topicCoachPassword}}"
+}
+
+@topicCoachJwtToken = {{topicCoachLogin.response.body.AccessToken}}
+
+# @name getStudentsAsTopicCoach
+GET {{baseUrl}}/{{organization}}/classes/{{topicCoachClassId}}/students
+Authorization: Bearer {{topicCoachJwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: Should return students array - validates topic-based access still works
+### The coach should have access through class_topic.coachId relationships
+
+### === COMPARISON WITH EXISTING CLASS ENDPOINT ===
+
+### 7. Get Class Details (for comparison - should NOT include students)
+# @name getClassDetails
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### This endpoint should return class data without students array
+### The new /students endpoint provides the students separately
+
+### === EDGE CASES ===
+
+### 8. Test with String Class ID (should return 400 Bad Request)
+# @name getStudentsStringId
+GET {{baseUrl}}/{{organization}}/classes/invalid-string-id/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: 400 Bad Request - Validation failed (numeric string is expected)
+
+### 9. Test with Negative Class ID (should return 404)
+# @name getStudentsNegativeId
+GET {{baseUrl}}/{{organization}}/classes/-1/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: 404 Not Found
+
+### === ORGANIZATION CONTEXT TESTS ===
+
+### 10. Test with Different Organization (should return 404 if class doesn't exist in that org)
+@differentOrg = different-org
+
+# @name getStudentsDifferentOrg
+GET {{baseUrl}}/{{differentOrg}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: May return 404 if the class doesn't exist in the different organization
+### or may return empty array if organization isolation is working correctly
+
+### === PERFORMANCE TESTS ===
+
+### 11. Test with Large Class ID (to test query performance)
+@largeClassId = 1000000
+
+# @name getStudentsLargeId
+GET {{baseUrl}}/{{organization}}/classes/{{largeClassId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === VALIDATION TESTS ===
+
+### 12. Test HTTP Methods (only GET should be allowed)
+
+# @name postStudentsMethod
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "test": "data"
+}
+
+### Expected: 404 Not Found or 405 Method Not Allowed
+
+# @name putStudentsMethod
+PUT {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "test": "data"
+}
+
+### Expected: 404 Not Found or 405 Method Not Allowed
+
+# @name deleteStudentsMethod
+DELETE {{baseUrl}}/{{organization}}/classes/{{classId}}/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### Expected: 404 Not Found or 405 Method Not Allowed
+
+### === TEST RESULTS VERIFICATION ===
+### 
+### ✅ Successful Test Cases:
+### - Test #1: Should return array of students with proper structure
+### - Test #6: Coach should be able to access the endpoint
+### - Test #6a: Direct coach (class.coachId) should access students - validates the fix
+### - Test #6b: Topic-based coach should access students - validates existing functionality
+### - Test #7: Regular class endpoint should NOT include students
+###
+### ❌ Error Test Cases:
+### - Test #2, #3: Invalid class IDs should return 404
+### - Test #4, #5: Missing/invalid auth should return 401
+### - Test #8: String ID should return 400
+### - Tests #12: Wrong HTTP methods should return 404/405
+###
+### 📊 Expected Student Object Structure:
+### {
+###   "id": number,
+###   "firstName": string,
+###   "lastName": string,
+###   "fullUserName": string (email),
+###   "userType": {
+###     "id": number,
+###     "code": "STUDENT"
+###   }
+### }
+###
+### 🔍 Key Points to Verify:
+### 1. Only active students are returned (not suspended/deleted)
+### 2. Students are ordered by firstName, then lastName
+### 3. Only students linked to the specific class are returned
+### 4. Multi-tenant isolation works (organization filtering)
+### 5. Proper error handling for edge cases
+### 6. Role-based access control is enforced
+### 7. Performance is acceptable for large classes
+### 8. Coach access works for both scenarios:
+###    - Direct assignment (class.coachId = coach.id) - was broken, now fixed
+###    - Topic-based relationships (through class_topic.coachId) - was working
+
+### === DEBUGGING TIPS ===
+###
+### If tests fail:
+### 1. Check if the class with ID {{classId}} exists in the test database
+### 2. Verify there are students enrolled in that class
+### 3. Check the user_link table for STUDENT_CLASS relationships
+### 4. Ensure the JWT token has proper permissions
+### 5. Check server logs for detailed error messages
+### 6. Verify the organization context is correct
+### 7. For JSON parsing errors in login requests:
+###    - Ensure coach credentials exist in your test database
+###    - Try using the same admin credentials if they have coach permissions
+###    - Check for special characters in passwords that might break JSON
+###    - Verify the organization code matches your test setup
+###
+### Database queries to check data:
+### SELECT * FROM class WHERE id = {{classId}} AND organization_id = (SELECT id FROM organization WHERE code = '{{organization}}');
+### SELECT u.* FROM user u 
+### JOIN user_link ul ON ul.from_id = u.id 
+### JOIN user_link_type ult ON ul.user_link_type_id = ult.id 
+### WHERE ul.to_id = {{classId}} AND ult.code = 'STUDENT_CLASS';

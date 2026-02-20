@@ -1,0 +1,44 @@
+### Quick Class Students Test
+### Simple test file to verify the new GET /classes/:id/students endpoint
+### Run this after implementing the endpoint to verify it works
+
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+
+### 1. Login to get auth token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: application/json
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### 2. Extract token
+@token = {{login.response.body.AccessToken}}
+
+### 3. Test the new students endpoint
+GET {{baseUrl}}/{{organization}}/classes/1/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 4. Compare with regular class endpoint (should not include students)
+GET {{baseUrl}}/{{organization}}/classes/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 5. Test error case - invalid class ID
+GET {{baseUrl}}/{{organization}}/classes/999999/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Expected Results:
+### Test 3: Should return array of students or empty array []
+### Test 4: Should return class data without students array
+### Test 5: Should return 404 error

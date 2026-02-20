@@ -1,0 +1,52 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsEmail,
+  IsOptional,
+  IsPhoneNumber,
+  IsString,
+} from 'class-validator';
+import { Match } from '../../../common/validators/match.validator';
+import { PasswordPolicy } from '../../../password-policies/password-policy.validator';
+import { USER_TYPE } from '../../constants/user-type.constant';
+import { Transform } from 'class-transformer';
+export class PostRegisterLocalAdministratorDto {
+  @ApiProperty()
+  @IsString()
+  firstName: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  middleName?: string;
+
+  @ApiProperty()
+  @IsString()
+  lastName: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  suffix?: string;
+
+  @ApiProperty()
+  @IsEmail()
+  email: string;
+
+  @ApiPropertyOptional()
+  @IsPhoneNumber()
+  @IsOptional()
+  phone?: string;
+
+  @ApiProperty({ required: false })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ obj, key }) => obj[key] === 'true' || obj[key] === true)
+  termsAccepted?: boolean = null;
+
+  @ApiProperty({ required: false })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ obj, key }) => obj[key] === 'true' || obj[key] === true)
+  smsAccepted?: boolean = null;
+}

@@ -1,0 +1,80 @@
+### Debug Status Mismatch Test
+### This file helps debug why admin modal and student chart show different statuses
+### Replace the IDs below with real values from your database
+
+### Variables - Update these with real values
+@baseUrl = http://localhost:3001
+@organization = your-org-name
+@username = admin@example.com
+@password = your-password
+@classId = 115
+@classTopicId = 345
+@studentId = 2341
+@assignmentId = 1001
+
+### 1. Login
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+@jwtToken = {{login.response.body.AccessToken}}
+
+### 2. Get Status from Student Chart API (Status Matrix)
+# @name chartStatus
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "studentIds": [{{studentId}}],
+  "assignmentIds": [{{assignmentId}}]
+}
+
+### 3. Get Status from Admin Modal API (with student context)
+# @name modalStatus
+GET {{baseUrl}}/{{organization}}/assignments/admin/{{assignmentId}}/overview?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### 4. Get Assignment Status directly from database (for debugging)
+# @name assignmentStatus
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### 5. Debug: Get all submissions for this student/assignment
+# @name submissions
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}/submissions?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### === COMPARISON CHECKLIST ===
+### After running the above requests, compare:
+###
+### 1. Chart Status (from step 2):
+###    - Look at: response.statusMatrix[0].status
+###    - Should show: "Draft 1", "Feedback 1", "Completed", etc.
+###
+### 2. Modal Status (from step 3):
+###    - Look at: response.assignmentStatus
+###    - Should show: Same as chart status
+###
+### 3. If they don't match, check:
+###    - Does the assignment have submissions? (step 5)
+###    - What is the feedbackComplete value on the latest submission?
+###    - What is the assignmentOverallStatusType.displayText in the database?
+###
+### 4. Common Issues:
+###    - Modal shows "Not Started" while chart shows actual status
+###    - Modal shows database status while chart shows submission override
+###    - feedbackComplete field not being read correctly
+###
+### 5. Expected Behavior:
+###    - Both should show IDENTICAL status values
+###    - Both should use same override logic for special cases
+###    - Both should fall back to database status when no overrides apply

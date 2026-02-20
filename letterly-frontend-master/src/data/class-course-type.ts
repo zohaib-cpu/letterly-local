@@ -1,0 +1,6 @@
+export enum API_CLASS_COURSE_TYPE {
+  SELECT_ALL = 1,
+  SELECT_NONE = 2,
+  SELECT_ONE = 3,
+  SELECT_ONE_OR_MORE = 4
+}

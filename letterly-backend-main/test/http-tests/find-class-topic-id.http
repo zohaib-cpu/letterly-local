@@ -1,0 +1,45 @@
+### Find Class Topic ID for Assignment 1226
+### This will help us get the correct classTopicId for testing
+
+### Variables
+@baseUrl = http://localhost:3000
+@organization = letterly
+@username = your-admin-email
+@password = your-password
+@assignmentId = 1226
+@classId = 117
+
+### 1. Login
+# @name login
+POST {{baseUrl}}/api/{{organization}}/auth/login/username-password
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+@jwtToken = {{login.response.body.AccessToken}}
+
+### 2. Get Assignment Details to find classTopicId
+# @name assignmentDetails
+GET {{baseUrl}}/api/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### 3. Alternative: Get all class topics for the class
+# @name classTopics
+GET {{baseUrl}}/api/{{organization}}/classes/{{classId}}/class-topics
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### === INSTRUCTIONS ===
+### 
+### From step 2 (assignmentDetails):
+### Look for: response.classTopic.id or response.classTopicId
+### This is the classTopicId you need for the status matrix API
+### 
+### From step 3 (classTopics):
+### Find the class topic that contains assignment 1226
+### Look through the assignments array in each class topic
+

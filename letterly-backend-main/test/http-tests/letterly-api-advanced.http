@@ -1,0 +1,412 @@
+### Letterly Backend API Testing - Advanced Version
+### This file automatically captures and reuses JWT tokens
+### REST Client extension will save responses and use them in subsequent requests
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### === STEP 1: AUTHENTICATION ===
+
+### Login with username and password and capture JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### === STEP 2: EXTRACT TOKEN AND USER INFO ===
+### Extract various fields from the login response for use in subsequent requests
+
+@accessToken = {{login.response.body.AccessToken}}
+@userId = {{login.response.body.id}}
+@userEmail = {{login.response.body.email}}
+@cognitoUsername = {{login.response.body.username}}
+@userOrganization = {{login.response.body.organization}}
+
+### === RESPONSE VALIDATION ===
+
+### Validate login response (use this to check if login was successful)
+# @name validateLogin
+###
+# Expected response structure:
+# {
+#   "id": "e458f498-00c1-7046-374d-7df579dac15c",
+#   "username": "e458f498-00c1-7046-374d-7df579dac15c", 
+#   "email": "your-username@letterly.io",
+#   "organization": "test",
+#   "AccessToken": "eyJraWQiOiJoSEZrb1diRktPSG16b0NCYjN4bVRGTndyMlNoazhjVHJWSWRWUXk1TFpjPSIsImFsZyI6IlJTMjU2In0..."
+# }
+###
+
+### === DASHBOARD ENDPOINTS (Role-Based Access) ===
+
+### Get Administrator Dashboard (for Administrators, Super Admins, Letterly Admins)
+# @name adminDashboard
+GET {{baseUrl}}/{{organization}}/dashboard/administrator
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Dashboard (for Students, Parents, Guardians - will fail for admin users)
+# @name studentDashboard
+GET {{baseUrl}}/{{organization}}/dashboard/student
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Letterly Administrator Dashboard (for Letterly Administrators only)
+# @name letterlyAdminDashboard  
+GET {{baseUrl}}/letterly-administrator/dashboard
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === USER ENDPOINTS ===
+
+### Get User Profile
+# @name userProfile
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Global User Profile
+# @name globalUserProfile
+GET {{baseUrl}}/users/global/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === SEARCH AND STATISTICS ===
+
+### Search functionality
+# @name search
+GET {{baseUrl}}/{{organization}}/search?search=test&take=10
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Statistics (for students, parents, guardians, administrators)
+# @name studentStats
+GET {{baseUrl}}/{{organization}}/statistics/student/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Statistics with Class Filter (optional classIds parameter)
+# @name studentStatsFiltered
+GET {{baseUrl}}/{{organization}}/statistics/student/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z&classIds=1,2,3
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Coach Statistics (coaches only)
+# @name coachStats
+GET {{baseUrl}}/{{organization}}/statistics/coach/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Coach Statistics with Filters (optional studentIds and classIds)
+# @name coachStatsFiltered
+GET {{baseUrl}}/{{organization}}/statistics/coach/insights?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z&studentIds=1,2&classIds=1,2,3
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Coach Rubrics (coaches only)
+# @name coachRubrics
+GET {{baseUrl}}/{{organization}}/statistics/coach/rubrics?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Coach Rubrics with Filters (optional studentIds and classIds)
+# @name coachRubricsFiltered
+GET {{baseUrl}}/{{organization}}/statistics/coach/rubrics?dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z&studentIds=1,2&classIds=1,2,3
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === ASSIGNMENTS AND DOCUMENTS ===
+
+### Get Student Assignments (admins, students, parents, guardians have access)
+# @name studentAssignments
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10&order=ASC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Assignments with Search
+# @name studentAssignmentsSearch
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=5&search=test&order=DESC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Admin Assignments (administrators only)
+# @name adminAssignments
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Admin Coach View Assignments (administrators only)
+# @name adminCoachViewAssignments
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Admin Assignments by Status (administrators only)
+# @name adminAssignmentsByStatus
+GET {{baseUrl}}/{{organization}}/assignments/admin/status?page=1&take=10&order=ASC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Admin Assignments with Date Filters (administrators only)
+# @name adminAssignmentsFiltered
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&assignmentFrom=2024-01-01&assignmentTo=2024-12-31&dueDateFrom=2024-01-01&dueDateTo=2024-12-31
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Knowledge Points (all users)
+# @name knowledgePoints
+GET {{baseUrl}}/{{organization}}/assignments/knowledge-points?page=1&take=10
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Assignment Menu (admins, students, parents, guardians)  
+# @name studentAssignmentMenu
+GET {{baseUrl}}/{{organization}}/assignments/student/menu
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Student Assignment Details by ID (admins, students, parents, guardians)
+# @name studentAssignmentDetails
+GET {{baseUrl}}/{{organization}}/assignments/student/details/1
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Coach Assignments (coaches only - will fail for admin users)
+# @name coachAssignments
+GET {{baseUrl}}/{{organization}}/assignments/coach?page=1&take=10&order=ASC
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Documents
+# @name documents
+GET {{baseUrl}}/{{organization}}/documents?page=1&take=10
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === ORGANIZATION ENDPOINTS ===
+
+### Get Organization Configuration
+# @name orgConfig
+GET {{baseUrl}}/{{organization}}/organizations/configuration
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Get Programs
+# @name programs
+GET {{baseUrl}}/{{organization}}/programs?page=1&limit=10
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === AUTH EVENTS (DEBUG) ===
+
+### Get Auth Events
+# @name authEvents
+GET {{baseUrl}}/static/auth-events?limit=10
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### Create Auth Event (Public endpoint) - Using extracted user info
+# @name createAuthEvent
+POST {{baseUrl}}/static/auth-events
+Content-Type: {{contentType}}
+
+{
+  "organization": "{{userOrganization}}",
+  "user": "{{userEmail}}",
+  "event": "api-test",
+  "data": {
+    "timestamp": "{{$datetime iso8601}}",
+    "source": "rest-client",
+    "userId": "{{userId}}",
+    "cognitoUsername": "{{cognitoUsername}}"
+  }
+}
+
+### === PUBLIC ENDPOINTS (No Auth Required) ===
+
+### Get Single Purchase Page Programs
+# @name sppPrograms
+GET {{baseUrl}}/single-purchase-page/programs?limit=5
+Content-Type: {{contentType}}
+
+### Get Single Purchase Page Courses
+# @name sppCourses
+GET {{baseUrl}}/single-purchase-page/courses?limit=5
+Content-Type: {{contentType}}
+
+### Get Single Purchase Page Classes
+# @name sppClasses
+GET {{baseUrl}}/single-purchase-page/classes?limit=5
+Content-Type: {{contentType}}
+
+### === URL SHORTENER ===
+
+### Create Short URL (code is auto-generated by the system)
+# @name createUrl
+POST {{baseUrl}}/url
+Content-Type: {{contentType}}
+X-Token: letterly-password
+
+{
+  "url": "https://letterly.io"
+}
+
+###
+### Expected response format:
+### {
+###   "code": "12345678",
+###   "url": "https://letterly.io",
+###   "full_url": "https://link.letterly.io/12345678",
+###   "createdAt": "2024-01-01T00:00:00.000Z",
+###   "updatedAt": "2024-01-01T00:00:00.000Z"
+### }
+
+### Test the generated short URL (replace with actual code from response)
+# @name testShortUrl
+GET {{baseUrl}}/url/{{createUrl.response.body.code}}
+Content-Type: {{contentType}}
+
+### === ENDPOINTS WITH SPECIAL HEADERS ===
+
+### Test with Language Header
+# @name withLangHeader
+GET {{baseUrl}}/{{organization}}/dashboard/administrator
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+X-Lang: en
+
+### Test with Parent Student ID Header
+# @name withParentHeader
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+X-Parent-Student-ID: student-123
+X-Lang: de
+
+### === ERROR TESTING ===
+
+### Test with Invalid Token
+# @name invalidToken
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer invalid-token-test
+Content-Type: {{contentType}}
+
+### Test Missing Organization
+# @name missingOrg
+GET {{baseUrl}}/invalid-org/users/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === TOKEN VALIDATION ===
+
+### Test token expiration handling
+# @name tokenValidation
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === ALTERNATIVE LOGIN (Legacy Code-based) ===
+
+### Login with access code (if you still need to test the old method)
+# @name loginWithCode
+POST {{baseUrl}}/{{organization}}/auth/login/code
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "code": "super-turbo-tajny-secret"
+}
+
+### === BATCH OPERATIONS ===
+
+### Test Multiple User Endpoints in Sequence
+# @name userBatch1
+GET {{baseUrl}}/{{organization}}/users/profile
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+###
+# @name userBatch2
+GET {{baseUrl}}/{{organization}}/dashboard/student
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+###
+# @name userBatch3
+GET {{baseUrl}}/{{organization}}/assignments/user
+Authorization: Bearer {{accessToken}}
+Content-Type: {{contentType}}
+
+### === SWAGGER DOCUMENTATION ===
+
+### Access API Documentation
+# @name swagger
+GET {{baseUrl}}/documentation
+Authorization: Basic bGV0dGVybHk6bGV0dGVybHktcGFzc3dvcmQ=
+
+### === DEBUG INFO ===
+
+### Show extracted variables (uncomment to debug)
+# {{userId}}
+# {{userEmail}}
+# {{cognitoUsername}}
+# {{userOrganization}}
+# {{accessToken}}
+
+### === USAGE INSTRUCTIONS ===
+###
+### 1. Update the variables at the top with your credentials:
+###    - @username: Your email address (from environment variables)
+###    - @password: Your password (from environment variables)
+###    - @organization: Your organization (test)
+### 2. Run the login request first (it's marked with # @name login)
+### 3. The following variables will automatically be populated from the response:
+###    - @accessToken: JWT token for authentication
+###    - @userId: Cognito user ID (UUID format)
+###    - @userEmail: User's email address
+###    - @cognitoUsername: Cognito username (usually same as user ID)
+###    - @userOrganization: User's organization
+### 4. All subsequent requests will use these extracted values automatically
+### 5. If the token expires, just re-run the login request
+### 6. You can run individual requests or use "Run All Requests" 
+### 7. Check response status codes and bodies for debugging
+###
+### Expected Login Response Format:
+### {
+###   "id": "e458f498-00c1-7046-374d-7df579dac15c",
+###   "username": "e458f498-00c1-7046-374d-7df579dac15c",
+###   "email": "your-username@letterly.io",
+###   "organization": "test",
+###   "AccessToken": "eyJraWQiOiJoSEZrb1diRktPSG16b0NCYjN4bVRGTndyMlNoazhjVHJWSWRWUXk1TFpjPSIsImFsZyI6IlJTMjU2In0..."
+### }
+###
+### Variables you can customize:
+### - @username: Your email/username for login
+### - @password: Your password for login
+### - @organization: Change if testing different org
+### - @baseUrl: Change if running on different host/port
+###
+### Response variables available:
+### - {{login.response.body.*}} - Login response data
+### - {{adminDashboard.response.body.*}} - Dashboard data
+### - Any named request can be referenced similarly
+###
+### Random values for testing:
+### - {{$randomInt}} - Random integer
+### - {{$datetime iso8601}} - Current datetime
+### - {{$timestamp}} - Unix timestamp
+###
+### Authentication Methods:
+### - Primary: Username/Password authentication
+### - Legacy: Access code authentication (still available) 

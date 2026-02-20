@@ -1,0 +1,121 @@
+### Letterly Backend API - Admin Assignment Details Testing
+### This REST Client file authenticates as an admin and tests admin assignment endpoints.
+### Base URL: http://localhost:3001
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@adminUsername = {{username}}
+@adminPassword = {{password}}
+@contentType = {{contentType}}
+@assignmentId = 130
+@studentId = 1
+
+### === AUTHENTICATION ===
+### Login as administrator to get JWT token (admin can access student endpoints)
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{adminUsername}}",
+  "password": "{{adminPassword}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === ADMIN ASSIGNMENT ENDPOINTS ===
+
+### 1) Get Available Assignments List (Admin)
+# This will show all assignments accessible to admin with their active status
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2) Get Assignment Details by ID (Admin) - Main Test Case
+# Expected: Should return assignment details with 'active' field included
+# This is the proper admin endpoint for assignment details
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3) Get Assignment Details - Alternative ID
+# Test with assignment ID 115
+GET {{baseUrl}}/{{organization}}/assignments/115
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4) Get Assignment Details - Test Multiple IDs
+# Test with assignment ID 131
+GET {{baseUrl}}/{{organization}}/assignments/131
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5) Get Admin Assignments with Filters
+# Test admin assignment list with active filter
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=true
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 6) Get Admin Assignments - Inactive Only
+# Test admin assignment list showing only inactive assignments
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=false
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 7) Get Admin Assignments - All (No Filter)
+# Test admin assignment list showing all assignments regardless of active status
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === TESTING ACTIVE FIELD FUNCTIONALITY ===
+
+### 8) Verify 'active' field in Assignment Details
+# Expected: Response should include "active": true/false field
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 9) Test Assignment Details for Assignment 3 (Original Problem)
+# This was the assignment that originally caused "not found" errors
+GET {{baseUrl}}/{{organization}}/assignments/3
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 10) Test Assignment Details for Assignment 115
+# Verify active field is consistently returned
+GET {{baseUrl}}/{{organization}}/assignments/115
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === ERROR HANDLING TESTS ===
+
+### 11) Test non-existent assignment
+# Expected: Should return 404 Not Found
+GET {{baseUrl}}/{{organization}}/assignments/99999
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 12) Test assignment details without authentication
+# Expected: Should return 401 Unauthorized
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Content-Type: {{contentType}}
+
+### 13) Test assignment details with invalid token
+# Expected: Should return 401 Unauthorized
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer invalid-token
+Content-Type: {{contentType}}
+
+### === NOTES ===
+# 1. Uses admin credentials (from environment variables) to test admin assignment endpoints
+# 2. Tests the proper admin assignment details endpoint: GET /assignments/{id}
+# 3. The 'active' field should be present in all assignment detail responses
+# 4. Both active and inactive assignments should be accessible via admin endpoints
+# 5. Admin assignment list supports active filtering: ?active=true/false
+# 6. Inactive assignments should display their status clearly in the UI

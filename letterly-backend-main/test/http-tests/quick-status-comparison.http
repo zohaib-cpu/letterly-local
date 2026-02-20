@@ -1,0 +1,83 @@
+### Quick Status Comparison Test
+### Simplified test to quickly verify status alignment between APIs
+### Replace the IDs below with real values from your database
+
+### Variables
+@baseUrl = http://localhost:3001
+@organization = your-org-name
+@username = admin@example.com
+@password = your-password
+@classId = 115
+@classTopicId = 345
+@studentId = 2341
+@assignmentId = 1001
+
+### 1. Login
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+@jwtToken = {{login.response.body.AccessToken}}
+
+### 2. Get Status from Student Chart API
+# @name chartStatus
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "studentIds": [{{studentId}}],
+  "assignmentIds": [{{assignmentId}}]
+}
+
+### 3. Get Status from Admin Modal API (with student context)
+# @name modalStatus
+GET {{baseUrl}}/{{organization}}/assignments/admin/{{assignmentId}}/overview?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### === COMPARISON INSTRUCTIONS ===
+### 
+### After running both requests above:
+### 
+### 1. From Step 2 (chartStatus), look for:
+###    statusMatrix[0].status = "Draft 1" (or other status)
+### 
+### 2. From Step 3 (modalStatus), look for:
+###    assignmentStatus = "Draft 1" (should be identical)
+### 
+### ✅ SUCCESS: Both values are identical
+### ❌ FAILURE: Values differ (fix needed)
+### 
+### Example of SUCCESS:
+### Chart API: "status": "Draft 1"
+### Modal API: "assignmentStatus": "Draft 1"
+### 
+### Example of FAILURE (before fix):
+### Chart API: "status": "Draft 1" 
+### Modal API: "assignmentStatus": "overdue"
+
+### === QUICK TEST WITH DISCOVERY ===
+
+### 4. Find Real IDs - Get Classes
+GET {{baseUrl}}/{{organization}}/classes?take=5
+Authorization: Bearer {{jwtToken}}
+
+### 5. Find Real IDs - Get Students (use classId from step 4)
+GET {{baseUrl}}/{{organization}}/classes/YOUR_CLASS_ID/students?take=5
+Authorization: Bearer {{jwtToken}}
+
+### 6. Find Real IDs - Get Class Topics (use classId from step 4)
+GET {{baseUrl}}/{{organization}}/classes/YOUR_CLASS_ID/class-topics?take=5
+Authorization: Bearer {{jwtToken}}
+
+### 7. Find Real IDs - Get Assignments (use classId and classTopicId from above)
+GET {{baseUrl}}/{{organization}}/classes/YOUR_CLASS_ID/class-topics/YOUR_CLASS_TOPIC_ID/assignments/admin?take=5
+Authorization: Bearer {{jwtToken}}
+
+### Then update the variables at the top with real IDs and re-run steps 2-3

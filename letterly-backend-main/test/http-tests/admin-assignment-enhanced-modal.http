@@ -1,0 +1,78 @@
+### Enhanced Admin Assignment Overview API Tests
+### This tests the enhanced API with complete feedback data for admin modal
+###
+### 🔧 SETUP INSTRUCTIONS:
+### 1. Copy template: cp http-client.private.env.json.template http-client.private.env.json
+### 2. Edit http-client.private.env.json with your admin credentials for each environment
+### 3. Select environment in VS Code status bar: dev | staging | production
+### 4. Variables auto-resolve from http-client.env.json + http-client.private.env.json
+###
+### 📁 Environment Files Used:
+### • http-client.env.json (public config - baseUrl, organization, contentType)
+### • http-client.private.env.json (private credentials - username, password)
+
+### Variables (dynamically loaded from environment files)
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@adminUsername = {{username}}
+@adminPassword = {{password}}
+@contentType = {{contentType}}
+@assignmentId = 1
+@studentId = 1
+
+### === AUTHENTICATION ===
+### Login as administrator to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{adminUsername}}",
+  "password": "{{adminPassword}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === ENHANCED ADMIN ASSIGNMENT OVERVIEW TESTS ===
+
+### 1. Test basic admin overview (should work with existing assignments)
+GET {{baseUrl}}/{{organization}}/assignments/admin/{{assignmentId}}/overview
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2. Test with specific student ID
+GET {{baseUrl}}/{{organization}}/assignments/admin/{{assignmentId}}/overview?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3. Test with assignment that has feedback data
+GET {{baseUrl}}/{{organization}}/assignments/admin/2/overview
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. Test with assignment that has multiple submissions and feedback
+GET {{baseUrl}}/{{organization}}/assignments/admin/3/overview?studentId=2
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+###
+### Expected response should include enhanced detailedFeedback field:
+### {
+###   "submissionsOverview": {
+###     "allSubmissions": [
+###       {
+###         "id": 1,
+###         "feedback": { ... legacy format ... },
+###         "detailedFeedback": {
+###           "feedbackKnowledgePoints": [ ... complete DTOs ... ],
+###           "feedbackGrades": [ ... complete DTOs ... ],
+###           "comments": [ ... comment structures ... ],
+###           "flags": [ ... flag data ... ],
+###           "workflow": { ... workflow status ... }
+###         }
+###       }
+###     ]
+###   }
+### }

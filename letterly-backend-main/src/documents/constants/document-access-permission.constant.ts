@@ -1,0 +1,6 @@
+export enum DOCUMENT_ACCESS_PERMISSION {
+  PUBLIC = 1,
+  PRIVATE = 2,
+  STUDENT = 3,
+  COACH = 4,
+}

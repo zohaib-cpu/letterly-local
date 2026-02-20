@@ -1,0 +1,377 @@
+### Letterly Backend API Assignment Testing
+### REST Client file for testing all assignment-related endpoints
+### These endpoints use assignment.service.ts directly or indirectly
+### Base URL: http://localhost:3001
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+@classId = test-class-id
+@classTopicId = test-class-topic-id
+@assignmentId = test-assignment-id
+
+### === AUTHENTICATION ===
+### Login to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === DIRECT ASSIGNMENT ENDPOINTS - GLOBAL ASSIGNMENT CONTROLLER ===
+
+### 1. Get Knowledge Points (uses KnowledgePointService)
+GET {{baseUrl}}/{{organization}}/assignments/knowledge-points?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2. Get Student Assignments V2 - findAllForStudentV2()
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3. Get Student Assignments V2 with filters
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10&order=ASC&status=IN_PROGRESS&programId=123&classId=456
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. Get Student Assignment Menu - findAllForStudentMenu()
+GET {{baseUrl}}/{{organization}}/assignments/student/menu
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5. Get Student Assignment Details - findDetailsForStudent()
+GET {{baseUrl}}/{{organization}}/assignments/student/details/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 6. Get Coach Assignments - findAllForCoach()
+GET {{baseUrl}}/{{organization}}/assignments/coach?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 7. Get Coach Assignments with filters
+GET {{baseUrl}}/{{organization}}/assignments/coach?page=1&take=10&order=ASC&studentId=123&status=PENDING_REVIEW&programId=456
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 8. Get Admin Assignments - findAll()
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 9. Get Admin Assignments with filters
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC&studentId=123&coachId=456&status=COMPLETED&programId=789
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 10. ⭐ Get Admin Coach View Assignments - findAllForAdminCoachView()
+### This is the main area where work has been done
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 11. Get Admin Coach View Assignments with filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coachId=123&studentId=456&status=IN_PROGRESS&programId=789&classId=101&dateFrom=2024-01-01&dateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 12. Get Admin Assignments by Status - findAllByStatus()
+GET {{baseUrl}}/{{organization}}/assignments/admin/status?status=PENDING_REVIEW&page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 13. Get Student Group Daily Assignments - findAllForStudentGroupDaily()
+GET {{baseUrl}}/{{organization}}/assignments/student/group-daily?date=2024-01-01&groupId=123
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 14. Get Coach Group Daily Assignments - findAllForCoachGroupDaily()
+GET {{baseUrl}}/{{organization}}/assignments/coach/group-daily?date=2024-01-01&groupId=123
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === DIRECT ASSIGNMENT ENDPOINTS - CLASS-SPECIFIC ASSIGNMENT CONTROLLER ===
+
+### 15. Get Class-specific Admin Assignments - findAll()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 16. Create Class-specific Assignment - create()
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Test Assignment",
+  "description": "Test assignment description",
+  "dueDate": "2024-12-31T23:59:59.999Z",
+  "assignmentType": "ESSAY",
+  "studentIds": ["student-1", "student-2"]
+}
+
+### 17. Clone Class-specific Assignment - clone()
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/clone
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "sourceAssignmentId": "{{assignmentId}}",
+  "title": "Cloned Test Assignment",
+  "studentIds": ["student-3", "student-4"]
+}
+
+### 18. Update Class-specific Assignment - adminUpdate()
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Updated Test Assignment",
+  "description": "Updated description",
+  "dueDate": "2024-12-31T23:59:59.999Z"
+}
+
+### 19. Delete Class-specific Assignment - remove()
+DELETE {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 20. Get Class-specific Student Assignments - findAllForStudentV2()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 21. Get Class-specific Student Group Daily Assignments - findAllForStudentGroupDaily()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student/group-daily?date=2024-01-01&groupId=123
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 22. Get Class-specific Coach Assignments - findAllForCoach()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/coach?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 23. Get Class-specific Coach Distinct Assignments - findAllForCoachDistinct()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/coach/distinct?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 24. Get Class-specific Coach Group Daily Assignments - findAllForCoachGroupDaily()
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/coach/group-daily?date=2024-01-01&groupId=123
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 25. Get Specific Student Assignment (uses DocumentService)
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 26. Update Student Assignment - update()
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "content": "Updated assignment content",
+  "status": "IN_PROGRESS"
+}
+
+### 27. Mark Student Assignment as Complete - markAsComplete()
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student/{{assignmentId}}/mark-as-complete
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "submissionNote": "Assignment completed successfully"
+}
+
+### 28. Reset Student Assignment - reset()
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/student/{{assignmentId}}/reset
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 29. Upload Assignment Documents - uploadAssignmentDocuments()
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/{{assignmentId}}/upload-files
+Authorization: Bearer {{jwtToken}}
+Content-Type: multipart/form-data
+
+# Note: This would require actual file upload in a real test
+# files=@test-document.pdf
+
+### 30. Link Document to Assignment (uses DocumentService)
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/{{assignmentId}}/link-document
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "documentId": "test-document-id"
+}
+
+### === INDIRECT ENDPOINTS - DASHBOARD ===
+
+### 31. Administrator Dashboard (uses getAssignmentsCount())
+GET {{baseUrl}}/{{organization}}/dashboard/administrator
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 32. Student Dashboard (uses findAllForStudentV2())
+GET {{baseUrl}}/{{organization}}/dashboard/student
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 33. Student Dashboard Calendar (uses findAllForStudentV2())
+GET {{baseUrl}}/{{organization}}/dashboard/student/calendar?date=2024-01-01
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === INDIRECT ENDPOINTS - FILTERS ===
+
+### 34. Static Filters (uses findAllForCoach() via FiltersService)
+GET {{baseUrl}}/static/filters
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 35. Static Coach Filters (uses findAllForCoach() via FiltersService)
+GET {{baseUrl}}/static/filters/coach
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === INDIRECT ENDPOINTS - DYNAMIC FILTERS ===
+
+### 36. Admin Assignment Dynamic Filters (uses findAllForFilters())
+GET {{baseUrl}}/{{organization}}/dynamic/filters/admin/assignments
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 37. Coach Students Dynamic Filters (uses findAllDataForCoachDynamicFilters())
+GET {{baseUrl}}/{{organization}}/dynamic/filters/coach/students
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 38. Coach Lessons Dynamic Filters (uses findAllDataForCoachDynamicFilters())
+GET {{baseUrl}}/{{organization}}/dynamic/filters/coach/lessons
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 39. Coach Week Numbers Dynamic Filters (uses findAllDataForCoachDynamicFilters())
+GET {{baseUrl}}/{{organization}}/dynamic/filters/coach/week-numbers
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === INDIRECT ENDPOINTS - SEARCH ===
+
+### 40. Search Assignments (uses searchQueryForAssignments() via SearchService)
+GET {{baseUrl}}/{{organization}}/search?query=assignment&type=assignments
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 41. Search with filters
+GET {{baseUrl}}/{{organization}}/search?query=test&type=assignments&status=IN_PROGRESS&studentId=123
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === TEST SCENARIOS WITH DIFFERENT ROLES ===
+
+### 42. Test with Student Role (should have limited access)
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+X-Test-Role: STUDENT
+
+### 43. Test with Coach Role
+GET {{baseUrl}}/{{organization}}/assignments/coach?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+X-Test-Role: COACH
+
+### 44. Test with Parent Role
+GET {{baseUrl}}/{{organization}}/assignments/student?page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+X-Parent-Student-ID: student-123
+
+### === ERROR TESTING ===
+
+### 45. Test Admin Coach View with Invalid Parameters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=0&take=1001&order=INVALID
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 46. Test Accessing Assignment with Insufficient Permissions
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10
+Authorization: Bearer invalid-token
+Content-Type: {{contentType}}
+
+### 47. Test Creating Assignment with Invalid Data
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "",
+  "dueDate": "invalid-date",
+  "assignmentType": "INVALID_TYPE"
+}
+
+### 48. Test Updating Non-existent Assignment
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/non-existent-id
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "This should fail"
+}
+
+### === PERFORMANCE TESTING ===
+
+### 49. Test Large Page Size (should be limited)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=1000&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 50. Test Complex Filter Combinations
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=50&order=ASC&coachId=123&studentId=456&status=IN_PROGRESS&programId=789&classId=101&dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z&search=test
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === NOTES ===
+###
+### This file covers all endpoints that use assignment.service.ts:
+### 
+### Direct Usage:
+### - Global assignment controller endpoints (student, coach, admin views)
+### - Class-specific assignment controller endpoints (CRUD operations)
+### - Admin coach view endpoint (⭐ main focus area)
+###
+### Indirect Usage:
+### - Dashboard endpoints (via getAssignmentsCount, findAllForStudentV2)
+### - Filter endpoints (via FiltersService)
+### - Dynamic filter endpoints (via findAllForFilters, findAllDataForCoachDynamicFilters)
+### - Search endpoint (via SearchService)
+###
+### Test different scenarios:
+### - Different user roles (admin, coach, student, parent)
+### - Various filter combinations
+### - Pagination and sorting
+### - Error conditions
+### - Performance edge cases
+###
+### Expected Response Formats:
+### - Most GET endpoints return paginated results with meta information
+### - POST/PATCH endpoints return the created/updated entity
+### - DELETE endpoints return success/error status
+### - Error responses include appropriate HTTP status codes and error messages 

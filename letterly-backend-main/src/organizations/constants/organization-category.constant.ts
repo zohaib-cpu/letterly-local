@@ -1,0 +1,8 @@
+export enum ORGANIZATION_CATEGORY {
+  LETTERLY = 1,
+  SUPPLEMENTAL = 2,
+  SCHOOL = 3,
+  NON_PROFIT = 4,
+  PUBLICATION = 5,
+  OTHER = 6,
+}

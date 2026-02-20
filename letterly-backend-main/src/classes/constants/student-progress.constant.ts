@@ -1,0 +1,7 @@
+export enum STUDENT_PROGRESS {
+  NOT_STARTED = 1,
+  IN_PROGRESS = 2,
+  ALMOST_DUE = 3,
+  OVERDUE = 4,
+  COMPLETED = 5,
+}

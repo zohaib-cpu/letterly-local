@@ -1,0 +1,6 @@
+export enum ASSIGNMENT_TYPE {
+  ESSAY = 1,
+  WORKSHEET = 2,
+  LESSON = 3,
+  RECORDING = 4,
+}

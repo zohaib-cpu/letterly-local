@@ -1,0 +1,111 @@
+{
+  "// AI Assistant Settings": "Configuration for Cursor and other AI-powered editors",
+  
+  "// General Editor Settings": "",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "editor.rulers": [80, 120],
+  "editor.wordWrap": "wordWrapColumn",
+  "editor.wordWrapColumn": 120,
+  
+  "// TypeScript Settings": "",
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.suggest.autoImports": true,
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  
+  "// File Explorer Settings": "",
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.next": true,
+    "**/coverage": true
+  },
+  
+  "// Search Settings": "",
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/.next": true,
+    "**/coverage": true,
+    "**/yarn.lock": true,
+    "**/package-lock.json": true
+  },
+  
+  "// Language Specific Settings": "",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.wordWrap": "on"
+  },
+  
+  "// ESLint Settings": "",
+  "eslint.workingDirectories": [
+    "./letterly-frontend",
+    "./letterly-backend"
+  ],
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  
+  "// Prettier Settings": "",
+  "prettier.configPath": "./letterly-frontend/.prettierrc",
+  
+  "// AI Assistant Specific": "",
+  "cursor.chat.alwaysShowSuggestions": true,
+  "cursor.cpp.disabledLanguages": [],
+  
+  "// Git Settings": "",
+  "git.enableSmartCommit": false,
+  "git.confirmSync": true,
+  "git.autofetch": true,
+  
+  "// Terminal Settings": "",
+  "terminal.integrated.cwd": ".",
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  
+  "// Extension Settings": "",
+  "emmet.includeLanguages": {
+    "typescript": "html",
+    "typescriptreact": "html"
+  },
+  
+  "// File Associations": "",
+  "files.associations": {
+    "*.cursorrules": "plaintext",
+    ".env*": "properties"
+  },
+  
+  "// Workspace Recommendations": "",
+  "extensions.recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "ms-vscode.vscode-typescript-next",
+    "bradlc.vscode-tailwindcss",
+    "ms-vscode.vscode-json",
+    "github.copilot",
+    "cursor.cursor"
+  ]
+}

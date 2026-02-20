@@ -1,0 +1,451 @@
+### Letterly Backend API - Admin Coach View Testing
+### Focused testing for /assignments/admin/coach-view endpoint
+### This is the main area where recent work has been done
+### Base URL: http://localhost:3001
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@username = {{username}}
+@password = {{password}}
+@contentType = {{contentType}}
+
+### === AUTHENTICATION ===
+### Login to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === ADMIN COACH VIEW ENDPOINT COMPREHENSIVE TESTING ===
+### Updated to match current filter implementation with array-based parameters
+
+### 1. ⭐ Basic Admin Coach View - No Filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2. ⭐ Admin Coach View with Pagination
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3. ⭐ Admin Coach View with Descending Order
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=DESC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4. 🔥 NEW: Filter by Assignment Type (Single Value) - DEBUG TEST
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=5&order=ASC&assignmentType=%5B%221%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5. 🔥 NEW: Filter by Assignment Type (Multiple Values)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&assignmentType=%5B%221%22%2C%222%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 6. 🔥 NEW: Filter by Coach (Single Value) - DEBUG TEST
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=5&order=ASC&coach=%5B%2219%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 7. 🔥 NEW: Filter by Coach (Multiple Values)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coach=%5B%2219%22%2C%2220%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 8. 🔥 NEW: Filter by Student (Single Value)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&student=%5B%22456%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 9. 🔥 NEW: Filter by Student (Multiple Values)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&student=%5B%22456%22%2C%22457%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 10. 🔥 NEW: Filter by Assignment Status (Single Value)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&assignmentStatus=%5B%221%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 11. 🔥 NEW: Filter by Assignment Status (Multiple Values)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&assignmentStatus=%5B%221%22%2C%223%22%2C%225%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 12. 🔥 NEW: Filter by Class Topic/Lesson (Single Value)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&classTopic=%5B%22101%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 13. 🔥 NEW: Filter by Class Topic/Lesson (Multiple Values)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&classTopic=%5B%22101%22%2C%22102%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 14. 🔥 NEW: Filter by Due Date Range
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dueDateFrom=2024-01-01&dueDateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 15. 🔥 NEW: Filter by Due Date Range with Time
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dueDateFrom=2024-01-01T00:00:00.000Z&dueDateTo=2024-12-31T23:59:59.999Z
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 16. 🚨 EXACT FRONTEND TEST - Assignment Type & Coach (User's Test Case)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&assignmentType=%5B%221%22%5D&coach=%5B%2219%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 17. 🚨 EXACT FRONTEND TEST - Assignment Type, Status & Date Range (User's Test Case)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?assignmentType=%5B%221%22%5D&page=1&assignmentStatus=%5B%221%22%2C%223%22%2C%225%22%2C%227%22%2C%229%22%2C%2211%22%2C%2213%22%5D&dueDateFrom=2025-07-15T00%3A00%3A00.000-04%3A00&dueDateTo=2025-07-01T23%3A59%3A59.000-04%3A00
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 18. 🔥 NEW: Filter by Search Term Only
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=test
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === COMBINATION FILTER TESTS ===
+
+### 19. 🔥 NEW: Assignment Type + Coach + Status
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&assignmentType=%5B%221%22%5D&coach=%5B%2219%22%5D&assignmentStatus=%5B%221%22%2C%223%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 20. 🔥 NEW: Coach + Student + Class Topic
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&coach=%5B%2219%22%5D&student=%5B%22456%22%5D&classTopic=%5B%22101%22%5D
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 21. 🔥 NEW: Assignment Type + Status + Date Range
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&assignmentType=%5B%221%22%5D&assignmentStatus=%5B%221%22%2C%223%22%5D&dueDateFrom=2024-01-01&dueDateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 22. 🔥 NEW: All Filters Combined - Maximum Test
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=25&assignmentType=%5B%221%22%2C%222%22%5D&coach=%5B%2219%22%2C%2220%22%5D&student=%5B%22456%22%2C%22457%22%5D&assignmentStatus=%5B%221%22%2C%223%22%2C%225%22%5D&classTopic=%5B%22101%22%2C%22102%22%5D&dueDateFrom=2024-01-01T00:00:00.000Z&dueDateTo=2024-12-31T23:59:59.999Z&search=essay
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 12. ⭐ Combine Coach and Student Filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coachId=123&studentId=456
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 13. ⭐ Combine Coach and Status Filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coachId=123&status=PENDING_REVIEW
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 14. ⭐ Combine Student and Status Filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&studentId=456&status=COMPLETED
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 15. ⭐ Combine Program and Class Filters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&programId=789&classId=101
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 16. ⭐ Combine Date Range and Status
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=2024-01-01&dateTo=2024-03-31&status=IN_PROGRESS
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 17. ⭐ ALL FILTERS COMBINED - Maximum Filter Test
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=25&order=ASC&coachId=123&studentId=456&status=IN_PROGRESS&programId=789&classId=101&dateFrom=2024-01-01T00:00:00.000Z&dateTo=2024-12-31T23:59:59.999Z&search=essay
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 18. ⭐ Test Different Status Values
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&status=NOT_STARTED
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 19. ⭐ Test Different Status Values - Pending Review
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&status=PENDING_REVIEW
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 20. ⭐ Test Different Status Values - Completed
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&status=COMPLETED
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 21. ⭐ Test Different Status Values - Overdue
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&status=OVERDUE
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === PAGINATION TESTING ===
+
+### 22. ⭐ Test Page 2
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=2&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 23. ⭐ Test Large Page Size
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=50&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 24. ⭐ Test Small Page Size
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=5&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === DATE RANGE TESTING ===
+
+### 25. ⭐ Last 30 Days
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=2024-11-01&dateTo=2024-11-30
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 26. ⭐ Current Year
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=2024-01-01&dateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 27. ⭐ Single Day Range
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=2024-06-15&dateTo=2024-06-15
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === SEARCH TESTING ===
+
+### 28. ⭐ Search by Assignment Title
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=essay
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 29. ⭐ Search by Student Name
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=john
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 30. ⭐ Search by Coach Name
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=smith
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 31. ⭐ Search with Special Characters
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=test%20assignment
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === ERROR HANDLING TESTING ===
+
+### 32. ⭐ Invalid Page Number (0)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=0&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 33. ⭐ Invalid Page Number (Negative)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=-1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 34. ⭐ Invalid Take Size (0)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=0&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 35. ⭐ Invalid Take Size (Too Large)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=1001&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 36. ⭐ Invalid Order Value
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=INVALID
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 37. ⭐ Invalid Status Value
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&status=INVALID_STATUS
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 38. ⭐ Invalid Date Format
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=invalid-date&dateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 39. ⭐ Date Range - End Before Start
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&dateFrom=2024-12-31&dateTo=2024-01-01
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 40. ⭐ Non-numeric Coach ID
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coachId=invalid-coach-id
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 41. ⭐ Non-numeric Student ID
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&studentId=invalid-student-id
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === AUTHORIZATION TESTING ===
+
+### 42. ⭐ No Authorization Header
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Content-Type: {{contentType}}
+
+### 43. ⭐ Invalid JWT Token
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer invalid.jwt.token
+Content-Type: {{contentType}}
+
+### 44. ⭐ Expired JWT Token (use an old token if available)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer EXPIRED_JWT_TOKEN_HERE
+Content-Type: {{contentType}}
+
+### === PERFORMANCE TESTING ===
+
+### 45. ⭐ Maximum Allowed Page Size
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=100&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 46. ⭐ High Page Number
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=100&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 47. ⭐ Long Search Query
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=this%20is%20a%20very%20long%20search%20query%20to%20test%20system%20performance%20and%20handling
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === EDGE CASE TESTING ===
+
+### 48. ⭐ Empty Search Query
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 49. ⭐ Special Characters in Search
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=test%21%40%23%24%25
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 50. ⭐ Unicode Characters in Search
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=%E2%9C%85%20test
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === REAL-WORLD SCENARIO TESTING ===
+
+### 51. ⭐ Admin Looking for Overdue Assignments by Specific Coach
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=20&order=DESC&coachId=123&status=OVERDUE
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 52. ⭐ Admin Checking Student Progress in Specific Program
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=15&order=DESC&studentId=456&programId=789&status=IN_PROGRESS
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 53. ⭐ Admin Reviewing Assignments from Last Week
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=25&order=DESC&dateFrom=2024-11-18&dateTo=2024-11-24&status=PENDING_REVIEW
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 54. ⭐ Admin Searching for Specific Assignment Type
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&search=reading%20comprehension
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 55. ⭐ Admin Checking Completed Assignments in Specific Class
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=30&order=DESC&classId=101&status=COMPLETED&dateFrom=2024-11-01&dateTo=2024-11-30
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === NOTES ===
+###
+### This file focuses specifically on the admin coach view endpoint:
+### GET /{organization}/assignments/admin/coach-view
+###
+### 🔥 UPDATED FOR CURRENT IMPLEMENTATION (2025)
+### ✅ All filter parameters are now ARRAY-BASED and use URL encoding
+### ✅ Parameter names match current backend implementation
+### ✅ Tests include exact frontend URL patterns
+###
+### Current Filter Parameters:
+### - assignmentType: [\"1\", \"2\"] → %5B%221%22%2C%222%22%5D
+### - coach: [\"19\", \"20\"] → %5B%2219%22%2C%2220%22%5D  
+### - student: [\"456\", \"457\"] → %5B%22456%22%2C%22457%22%5D
+### - assignmentStatus: [\"1\", \"3\", \"5\"] → %5B%221%22%2C%223%22%2C%225%22%5D
+### - classTopic: [\"101\", \"102\"] → %5B%22101%22%2C%22102%22%5D
+### - dueDateFrom: \"2024-01-01T00:00:00.000Z\"
+### - dueDateTo: \"2024-12-31T23:59:59.999Z\"
+### - search: \"essay\" (text search)
+### - page: 1 (pagination)
+### - take: 10 (page size)
+### - order: \"ASC\" | \"DESC\"
+###
+### Test Coverage:
+### ✅ Basic functionality  
+### ✅ All individual filters (assignmentType, coach, student, assignmentStatus, classTopic, dateRange, search)
+### ✅ Multiple value arrays for each filter
+### ✅ Filter combinations
+### ✅ Exact frontend test cases
+### ✅ Pagination scenarios
+### ✅ Sorting (ASC/DESC)
+### ✅ Date range handling
+### ✅ Search functionality
+### ✅ Authorization scenarios
+###
+### Debug Logging Added:
+### Look for these logs in backend console:
+### 🔍 [DEBUG] Admin Coach View Endpoint Called!
+### 📋 [DEBUG] Received filters: { assignmentType: [...], coach: [...] }
+### 🔧 [DEBUG] Processing filters in service: { ... }
+### 🔍 [DEBUG] Generated SQL: ... WHERE assignment.assignmentTypeId IN ($1) AND (classCoach.id IN ($2) OR topicCoach.id IN ($3))
+### 🎯 [DEBUG] SQL Parameters: { "1": "1", "2": "19", "3": "19" }
+### 📊 [DEBUG] Results summary: { totalResults: X, currentPageResults: Y, hasFilters: true }
+###
+### Expected Response Format:
+### {
+###   "data": [
+###     {
+###       "id": "assignment-id",
+###       "title": "Assignment Title", 
+###       "assignmentStatus": { "id": 1, "name": "..." },
+###       "student": { "id": "...", "name": "..." },
+###       "coach": { "id": "...", "name": "..." },
+###       "assignmentType": { "id": "...", "name": "..." },
+###       "classTopic": { "id": "...", "name": "..." },
+###       "dueDate": "2024-12-31T23:59:59.999Z",
+###       "createdAt": "2024-01-01T00:00:00.000Z",
+###       "updatedAt": "2024-01-01T00:00:00.000Z",
+###       ...
+###     }
+###   ],
+###   "meta": {
+###     "itemCount": 100,
+###     "totalPages": 10,
+###     "hasNext": true,
+###     "hasPrevious": false
+###   }
+### }
+###
+### Order Values:
+### - ASC (ascending)
+### - DESC (descending) 

@@ -1,0 +1,59 @@
+### Compare Specific Assignment Status
+### Test the exact assignment from your overview response
+### Assignment ID: 1226, Student ID: 848, Class ID: 117
+
+### Variables - Update with your real values
+@baseUrl = http://localhost:3000
+@organization = letterly
+@username = your-admin-email
+@password = your-password
+@classId = 117
+@classTopicId = your-class-topic-id
+@studentId = 848
+@assignmentId = 1226
+
+### 1. Login
+# @name login
+POST {{baseUrl}}/api/{{organization}}/auth/login/username-password
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+@jwtToken = {{login.response.body.AccessToken}}
+
+### 2. Get Status from Student Chart API (Status Matrix)
+### This should show what the student assignment chart displays
+# @name chartStatus
+POST {{baseUrl}}/api/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/submissions/status-matrix
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+{
+  "studentIds": [{{studentId}}],
+  "assignmentIds": [{{assignmentId}}]
+}
+
+### 3. Get Status from Admin Modal API (what you already tested)
+### This should match the response you showed me
+# @name modalStatus
+GET {{baseUrl}}/api/{{organization}}/assignments/admin/{{assignmentId}}/overview?studentId={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: application/json
+
+### === COMPARISON RESULTS ===
+### 
+### Admin Modal Status (from step 3):
+### Expected: "assignmentStatus": "Feedback 1"
+### 
+### Student Chart Status (from step 2):
+### Look for: response.statusMatrix[0].status
+### Should be: "Feedback 1" (same as admin modal)
+### 
+### If they don't match, check:
+### 1. Are you using the correct classTopicId for this assignment?
+### 2. Is the assignment actually in that class topic?
+### 3. Are there any debug logs in the server console?
+

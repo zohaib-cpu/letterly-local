@@ -1,0 +1,33 @@
+import { FormSelect } from '@/components/common/form/components/form-select'
+import { ViewLoadingSelect } from '@/components/common/view-loading/view-loading-select'
+import { FORM_FIELD, FORM_LABEL, FORM_PLACEHOLDER } from '../consts'
+import { ViewError } from '@/components/common/view-error/view-error'
+import { useCountries } from '@/services/query/useCountries'
+import { useFormContext } from 'react-hook-form'
+
+export const CountrySelect = () => {
+  const { data, isPending, isError, error } = useCountries([])
+  const { setValue } = useFormContext()
+
+  const handleCountryChange = () => {
+    setValue(FORM_FIELD.CITY, null)
+    setValue(FORM_FIELD.POSTAL_CODE, null)
+    setValue(FORM_FIELD.STATE_PROVINCE, null)
+  }
+
+  if (isError) return <ViewError error={error} />
+  if (isPending) return <ViewLoadingSelect label />
+
+  return (
+    <FormSelect
+      label={FORM_LABEL[FORM_FIELD.COUNTRY]}
+      name={FORM_FIELD.COUNTRY}
+      placeholder={FORM_PLACEHOLDER[FORM_FIELD.COUNTRY]}
+      required
+      options={data.countriesSelectOptions}
+      customOnChange={handleCountryChange}
+      className="w-full"
+      wrapperClass="space-y-2"
+    />
+  )
+}

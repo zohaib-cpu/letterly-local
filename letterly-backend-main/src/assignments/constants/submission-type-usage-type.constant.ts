@@ -1,0 +1,4 @@
+export enum SUBMISSION_TYPE_USAGE_TYPE {
+  DRAFT = 1,
+  FEEDBACK = 2,
+}

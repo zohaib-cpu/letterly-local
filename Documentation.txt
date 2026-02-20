@@ -1,0 +1,482 @@
+letterly Developer Setup Guide
+This document helps new developers set up the letterly-frontend and letterly-backend development environment, understand the codebase structure, database schema, and third-party integrations.
+
+
+Scope: letterly-frontend and letterly-backend.
+
+Setup Files
+The following four files will be provided in a zip file “transition.zip” (not in the repository):
+
+
+File
+
+Description
+
+letterly-backend.env.txt
+
+Environment variables for the backend. Copy to letterly-backend/.env. Contains database config, AWS keys, Mux, SendGrid, OpenAI, and other secrets.
+
+letterly-frontend.env.txt
+
+Environment variables for the frontend. Copy to letterly-frontend/.env or .env.local. Contains API URL, NextAuth secret, and Cognito config.
+
+letterly.dump
+
+PostgreSQL database dump of letterly. Restore with pg_restore to create the local database with schema and sample data (see section 4).
+
+login.txt
+
+Test user credentials for organization test, including Admin, Coach, Student, Super Admin, and Letterly Administrator (see section 6a).
+
+
+These files contain credentials and should not be shared.
+
+
+
+1. Overview and Prerequisites
+Tech Stack
+Frontend: Next.js
+Backend: NestJS
+Database: PostgreSQL
+Services: AWS (Cognito, S3, RDS, EC2, Elastic Beanstalk), Stripe, Mux, SendGrid, OpenAI
+Multi-Tenant Architecture
+The app is multi-tenant, scoped by organization. At least two organizations are used:
+
+
+letterly (production)
+test (staging/dev)
+Prerequisites
+Node.js 20 or 22 LTS (e.g. 20.x). Avoid Node 25+ for now — the backend uses packages that rely on deprecated Node APIs and will fail to start.
+yarn and npm
+Local PostgreSQL for local database
+
+
+2. Repositories and Git Clone URLs
+Folder structure
+Create a folder named letterly-io
+Inside it, clone both repos:
+
+mkdir letterly-io
+
+cd letterly-io
+
+
+git clone https://github.com/letterly-io/letterly-frontend.git
+
+git clone https://github.com/letterly-io/letterly-backend.git
+
+
+
+Resulting structure:
+
+
+letterly-io/
+
+├── letterly-frontend/
+
+└── letterly-backend/
+
+
+
+This sibling layout is required for yarn dev in the frontend to auto-start the backend.
+
+
+Repo
+
+URL
+
+Purpose
+
+letterly-frontend
+
+https://github.com/letterly-io/letterly-frontend
+
+Next.js app
+
+letterly-backend
+
+https://github.com/letterly-io/letterly-backend
+
+NestJS API
+
+letterly-infrastructure
+
+https://github.com/letterly-io/letterly-infrastructure
+
+AWS CloudFormation (Cognito, RDS, EB, pipelines) from WAD
+
+
+letterly-infrastructure: Contains CloudFormation templates for staging/production AWS deployment (Cognito, RDS, Elastic Beanstalk, CodePipeline, CloudFront). Refer to that repo for deployment setup; this document does not reproduce its contents. (Created by WAD)
+
+
+3. Environment Variables (.env Templates)
+letterly-backend
+Create a .env file in letterly-backend/.
+
+
+# Node Environment (use 'local' for local PostgreSQL)
+
+NODE_ENV=local
+
+LOCAL=true
+
+APP_ENV=development
+
+PORT=3001
+
+
+# Database
+
+DATABASE_HOST=localhost
+
+DATABASE_PORT=5432
+
+DATABASE_USER=your_db_user
+
+DATABASE_PASSWORD=your_db_password
+
+DATABASE_NAME=letterly
+
+SSL_MODE=disable
+
+
+# Frontend
+
+FRONTEND_URL=http://localhost:3000/
+
+
+# App
+
+DB_PASSWORD_SALT=your_salt
+
+
+# AWS
+
+AWS_REGION=us-east-1
+
+AWS_ACCESS_KEY_ID=your_aws_key
+
+AWS_SECRET_ACCESS_KEY=your_aws_secret
+
+AWS_S3_BUCKET=your_s3_bucket
+
+AWS_COGNITO_USER_POOL_ID=your_pool_id
+
+AWS_COGNITO_CLIENT_ID=your_client_id
+
+
+# Stripe (fallback for dev; production uses payment_processor table)
+
+STRIPE_SECRET_KEY=sk_test_...
+
+STRIPE_WEBHOOK_SECRET=whsec_...
+
+ENCRYPTION_KEY=your_encryption_key
+
+
+# Mux (API client; playback signing uses per-org keys from document_video table)
+
+MUX_TOKEN_ID=your_mux_token_id
+
+MUX_TOKEN_SECRET=your_mux_token_secret
+
+
+# SendGrid
+
+SENDGRID_API_KEY=your_sendgrid_key
+
+SENDGRID_EMAIL_FROM=noreply@letterly.io
+
+SENDGRID_EMAIL_FROM_NAME=Letterly
+
+SENDGRID_EMAIL_REPLY_TO=support@letterly.io
+
+
+# OpenAI
+
+OPENAI_MODEL=gpt-4o
+
+OPENAI_API_KEY=your_openai_key
+
+
+# Viral Loops (optional)
+
+VIRAL_LOOPS_API_TOKEN=
+
+VIRAL_LOOPS_CAMPAIGN_ID=
+
+
+# Swagger
+
+SWAGGER_USER=letterly
+
+SWAGGER_PASSWORD=letterly-password
+
+SWAGGER_AUTH_DISABLED=true
+
+
+# WordPress (optional)
+
+WORDPRESS_IN_API_KEY=
+
+LAMBDA_API_KEY=
+
+
+# Sentry (optional)
+
+SENTRY_DSN=
+
+
+# Dev / PM2 (optional)
+
+QUERY_LOGGING=true
+
+DISABLE_CRON=true
+
+DISABLE_APP=false
+
+APP_INSTANCES=1
+
+letterly-frontend
+Create a .env or .env.local in letterly-frontend/.
+
+
+# API
+
+API_URL=http://localhost:3001
+
+NEXT_BASE_URL=http://localhost:3000
+
+
+# NextAuth
+
+NEXTAUTH_URL=http://localhost:3000
+
+NEXTAUTH_SECRET=your_secret
+
+
+# AWS Cognito (frontend uses AMAZON_COGNITO_* prefix per auth.ts)
+
+AMAZON_COGNITO_USER_POOL_ID=your_pool_id
+
+AMAZON_COGNITO_CLIENT_ID=your_client_id
+
+AMAZON_COGNITO_ISSUER=https://cognito-idp.us-east-1.amazonaws.com/your_pool_id
+
+AMAZON_COGNITO_DOMAIN_URL=https://your-prefix.auth.us-east-1.amazoncognito.com
+
+
+# Swagger API Client Generation (needed for generate-api-client.js)
+
+SWAGGER_USER=letterly
+
+SWAGGER_PASSWORD=letterly-password
+
+
+# Optional
+
+NEXT_PUBLIC_SENTRY_DSN=
+
+NEXT_PUBLIC_APP_ENV=development
+
+NEXT_PUBLIC_ENV=local
+
+NODE_ENV=development
+
+
+
+
+4. Initial Setup and Local Development
+1. Install dependencies
+# Frontend (uses yarn)
+
+cd letterly-frontend && yarn install
+
+
+# Backend (uses npm)
+
+cd letterly-backend && npm install
+
+2. Create local database from dump
+Ensure PostgreSQL is running, then create the database and restore from the dump file:
+
+
+# From workspace root (letterly-io/)
+
+# Replace 'your_user' with your PostgreSQL username (e.g. postgres or your Mac username). Replace the dump path if you put letterly.dump elsewhere.
+
+
+# Create database
+
+createdb -h localhost -p 5432 -U your_user letterly
+
+
+# Restore from dump (use the path where you placed letterly.dump, e.g. database_backup/)
+
+pg_restore -h localhost -p 5432 -U your_user -d letterly --no-owner --no-privileges database_backup/letterly.dump
+
+
+
+If the database already exists and you want to start fresh:
+
+
+dropdb -h localhost -p 5432 -U your_user letterly
+
+createdb -h localhost -p 5432 -U your_user letterly
+
+pg_restore -h localhost -p 5432 -U your_user -d letterly --no-owner --no-privileges database_backup/letterly.dump
+
+
+
+Ensure your letterly-backend/.env has the correct DATABASE_USER, DATABASE_PASSWORD, DATABASE_NAME matching your local PostgreSQL setup.
+
+3. Start the app
+Run from letterly-frontend/:
+
+
+yarn dev
+
+
+
+This single command:
+
+
+Waits for localhost:3001 to respond (or attempts to free the port if blocked)
+Starts the backend if not running (expects sibling letterly-backend folder)
+Optionally starts Stripe CLI for webhook forwarding
+Generates API client from backend Swagger
+Starts Next.js on port 3000
+
+
+5. Application Concepts (Program, Course, Class, Unit, Assignment)
+Hierarchy
+Program (1) → Course (many)
+
+Course (many) ↔ Class (many) via class_course junction
+
+Class (1) → Unit (many)   [Unit = class_topic in DB]
+
+Unit (1) → Assignment (many)
+
+Definitions
+Concept
+
+Description
+
+Program
+
+Top-level product (e.g. Bootcamp, Subscription Program)
+
+Course
+
+Belongs to a program; linked to classes via table class_course
+
+Class
+
+Instance of a course; has many units
+
+Unit
+
+Unit (DB table: class_topic); contains assignments
+
+Assignment
+
+Four types: lesson, recording (video), essay, worksheet
+
+
+
+6. Database Structure and Local Dump
+Primary Database
+Engine: PostgreSQL
+Hosting: AWS RDS (staging/production)
+Local: Use local PostgreSQL; database name typically letterly
+Key Tables
+program, course, class, class_course, class_topic, assignment, subscription_plan, user_subscription, payment_processor, document_video
+
+Dump File
+letterly.dump — custom-format dump for local dev setup
+
+
+6a. Example Test Users (Admin, Coach, Student)
+Role Types
+Verified from user_role_type / user_type tables in letterly:
+
+
+Admin types (3): Letterly Administrator, Local Super Administrator, Local Administrator
+Active roles: Student, Coach (+ Admin types above)
+Teacher (id 6): Exists in DB but is not used in the app
+
+Cognito sync: The user_type table IDs are stored in Cognito as the custom:user_type attribute when users are registered. DB and Cognito must stay in sync.
+
+
+Type
+
+Code
+
+Description
+
+Letterly Administrator
+
+LETTERLY_ADMINISTRATOR (id 7)
+
+Platform-wide admin; accesses /letterly-administrator
+
+Local Super Administrator
+
+SUPER_ADMINISTRATOR (id 8)
+
+Org-level admin with elevated privileges; grant via API
+
+Local Administrator
+
+ADMIN (id 0)
+
+Organization-level admin
+
+URLs
+Letterly Administrator: http://localhost:3000/letterly-administrator
+Org portal login: http://localhost:3000/{organization-short-name}/login (e.g. http://localhost:3000/test/login)
+Organizations: letterly, test
+
+Full login reference is provided in login.txt.
+
+
+
+7. AWS Cognito
+Purpose: User authentication (via NextAuth in frontend)
+Required env (frontend): AMAZON_COGNITO_USER_POOL_ID, AMAZON_COGNITO_CLIENT_ID, AMAZON_COGNITO_ISSUER, AMAZON_COGNITO_DOMAIN_URL
+Custom attributes: On signup, the backend stores custom:org (organization short name) and custom:user_type (numeric ID from user_type table). These IDs must match the database; see section 6a.
+
+
+8. AWS Database (RDS)
+Production/Staging: AWS RDS PostgreSQL
+Connection: DATABASE_HOST, DATABASE_PORT, DATABASE_USER, DATABASE_PASSWORD, DATABASE_NAME, SSL_MODE (use require for RDS)
+
+
+9. AWS Code Pipeline and Elastic Beanstalk
+Flow (triggered by git push): CodePipeline pulls from GitHub, then:
+Backend: Source → Deploy to Elastic Beanstalk (no Build stage)
+Frontend: Source → CodeBuild → Deploy to Elastic Beanstalk
+
+
+10. Mux (Video)
+Purpose: Video upload, encoding, playback, signed URLs
+Keys:
+In .env (backend): MUX_TOKEN_ID, MUX_TOKEN_SECRET (Mux API client only)
+In database (document_video table): signingKeyId, signingKeySecret per organization — used for JWT-signed playback via GET /{org}/mux/signing-keys
+
+Reference: letterly-backend/src/organizations/controllers/mux.controller.ts, letterly-backend/src/documents/entities/document-video.entity.ts
+
+
+
+11. Stripe (Payments)
+Secret keys: Stored encrypted in payment_processor table per organization (production)
+Fallback env (backend): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET for dev/single-org
+Frontend: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY only (never secret keys in frontend)
+
+
+12. Quick Reference / Checklist
+Create letterly-io/ folder and clone both repos inside it (see section 2)
+Use Node 20 or 22 LTS (not Node 25+). Install dependencies: yarn install (frontend), npm install (backend)
+Configure .env for both repos (copy from provided env files)
+Create local database: crea

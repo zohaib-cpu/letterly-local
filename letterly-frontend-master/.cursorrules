@@ -1,0 +1,161 @@
+# Letterly Frontend - AI Assistant Rules
+
+## Workspace Context
+**Important**: This `letterly-frontend/` folder is part of a larger VS Code workspace that includes multiple projects:
+- `letterly-frontend/` - Next.js React application (current context)
+- `letterly-backend/` - NestJS TypeScript API
+- `Infrastructure/` - AWS deployment configurations
+
+When working in this environment:
+- Be aware that file paths and references may need to account for the letterly-frontend/ prefix
+- Terminal commands should be run from within the letterly-frontend/ directory unless otherwise specified
+- The AI assistant should check the current working directory and navigate appropriately
+- Cross-project references should use relative paths from the workspace root
+- Each folder has its own package.json, dependencies, and build processes
+
+## Core Technologies & Patterns
+- **Framework**: Next.js 14+ with App Router (src/app directory)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS with custom theme and shadcn/ui components
+- **Package Manager**: YARN ONLY (npm is blocked - use yarn commands)
+- **State Management**: React Query/TanStack Query for server state
+- **UI Components**: Custom components in src/components/ui/ (shadcn/ui based)
+- **Authentication**: NextAuth.js integration with backend
+- **API Integration**: Custom LetterlyApi service connecting to NestJS backend
+- **Testing**: Playwright for E2E testing, Jest for unit tests
+- **Monitoring**: Sentry for error tracking and performance monitoring
+- **Multi-tenant**: Organization-scoped architecture with backend integration
+- **Forms**: react-hook-form with validation
+- **Icons & Assets**: Custom SVG assets and optimized images
+
+## Code Style & Standards
+
+### React Components
+- Use functional components with TypeScript interfaces
+- Always import React explicitly: `import React from 'react'`
+- Use `React.FC<Props>` for component typing
+- Prefer arrow functions for components: `export const Component: React.FC<Props> = ({ prop }) => {}`
+- Use `'use client'` directive for client components when needed
+
+### File Organization (letterly-frontend/)
+```
+letterly-frontend/
+├── src/
+│   ├── app/                    # Next.js App Router pages & layouts
+│   │   ├── [organization]/     # Dynamic organization routes
+│   │   ├── api/                # API route handlers
+│   │   └── letterly-administrator/ # Admin routes
+│   ├── components/
+│   │   ├── ui/                 # Base UI components (shadcn/ui based)
+│   │   ├── common/             # Shared components (menus, layouts, etc.)
+│   │   └── pages/              # Page-specific components
+│   ├── hooks/                  # Custom React hooks & infinite queries
+│   ├── services/               # API services, queries & mutations
+│   ├── utils/                  # Utility functions & helpers
+│   ├── types/                  # TypeScript type definitions
+│   ├── data/                   # Constants, labels & static data
+│   ├── context/                # React context providers
+│   ├── lib/                    # Core utilities (auth, config, etc.)
+│   └── assets/                 # SVG icons and images
+├── public/                     # Static assets & images
+└── test-results/               # Playwright test results
+```
+
+### Naming Conventions
+- **Components**: PascalCase with descriptive names
+- **Hooks**: Start with `use` prefix
+- **Files**: kebab-case for directories, PascalCase for component files
+- **Props interfaces**: ComponentNameProps (e.g., `ButtonProps`)
+
+### Import Rules
+- Group imports: React first, then external libraries, then internal imports
+- Use absolute imports with `@/` prefix for src directory
+- Import types with `import type` when only used for typing
+
+### Component Patterns
+- Extract reusable logic into custom hooks
+- Use compound components for complex UI (e.g., Dialog.Root, Dialog.Content)
+- Implement proper error boundaries
+- Use proper loading and error states
+
+## API & Data Management
+
+### TanStack Query Patterns
+- Use `useQuery` for GET requests
+- Use `useMutation` for POST/PUT/DELETE requests  
+- Implement proper cache invalidation
+- Use infinite queries for paginated data
+- Store query services in `src/services/query/` and `src/services/mutation/`
+
+### API Client
+- Use `LetterlyApi` service for API calls
+- Implement proper error handling with `catch-axios-error` utility
+- Use organization scoping for multi-tenant architecture
+
+## Performance & Optimization
+- Use dynamic imports for code splitting
+- Implement proper image optimization with Next.js Image component
+- Use `React.memo` for expensive components
+- Implement proper SEO with Next.js metadata API
+
+## Development Guidelines
+
+### Workspace Navigation
+- Always check current working directory before running commands
+- Navigate to `letterly-frontend/` directory for frontend-specific operations
+- Use `cd letterly-frontend/` if starting from workspace root
+- Be aware of relative paths when referencing files across projects
+- Terminal commands like `yarn`, `npm run`, and build commands should be run from the letterly-frontend/ directory
+
+### Commit Practices
+- **ALWAYS run `yarn format` and `yarn test` and `yarn check-lint -- --fix` and `yarn check-types` before any git operations** (git add, git commit)
+- DO NOT auto-commit changes - always ask for user confirmation first
+- Write descriptive commit messages with conventional commit format
+- Include detailed explanations of changes in commit messages
+
+### Error Handling
+- Always implement proper error boundaries
+- Use toast notifications for user feedback
+- Log errors to Sentry in production
+- Provide graceful fallbacks for failed requests
+
+### Testing
+- Run existing tests for code being changed
+- Write tests for missing coverage and for complex business logic
+- Test user interactions and API integrations
+- Use jest for unit testing
+- Use Playwright for E2E testing
+
+## Security & Best Practices
+- Sanitize user inputs
+- Use proper authentication with NextAuth
+- Implement proper CORS policies
+- Never expose sensitive environment variables to client
+
+## Responsive Design
+- Mobile-first approach with Tailwind breakpoints
+- Use proper responsive components
+- Test across different viewport sizes
+- Implement proper touch interactions
+
+## Production Considerations
+- All console.log statements are removed in production
+- Use proper environment variables
+- Implement proper caching strategies
+- Monitor performance with Sentry
+
+## Common Patterns to Follow
+- Use composition over inheritance
+- Implement proper TypeScript generics for reusable components
+- Use proper form validation with react-hook-form
+- Implement proper accessibility (ARIA labels, keyboard navigation)
+- Use proper semantic HTML elements
+
+## Forbidden Practices
+- DO NOT use npm commands (yarn only)
+- DO NOT commit changes without user confirmation
+- DO NOT create new files unless absolutely necessary (prefer editing existing)
+- DO NOT add emojis to code unless explicitly requested
+- DO NOT create documentation files unless requested
+
+Remember: Always preserve existing functionality and follow the established patterns in the codebase.

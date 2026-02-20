@@ -1,0 +1,5 @@
+# Ignore REST/HTTP request files
+*.http
+*.rest
+test/http-tests/**/*.http
+

@@ -1,0 +1,5 @@
+export enum FEEDBACK_KNOWLEDGE_POINT_SOURCE {
+  AI = 1,
+  COACH = 2,
+  TEACHER = 3,
+}

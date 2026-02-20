@@ -1,0 +1,333 @@
+### Letterly Backend API - Admin Assignment Endpoints
+### This REST Client file authenticates as an admin and exercises all admin assignment endpoints.
+### Base URL: http://localhost:3001
+
+### Variables
+### Variables (loaded from environment files)
+### Select environment: dev | staging | production
+@baseUrl = {{baseUrl}}
+@organization = {{organization}}
+@adminUsername = {{username}}
+@adminPassword = {{password}}
+@contentType = {{contentType}}
+@classId = 1
+@classTopicId = 1
+@assignmentId = 115
+@studentId = 8
+
+### === AUTHENTICATION ===
+### Login as administrator to get JWT token
+# @name login
+POST {{baseUrl}}/{{organization}}/auth/login/username-password
+Content-Type: {{contentType}}
+X-Browser-ID: test-browser-id
+
+{
+  "username": "{{adminUsername}}",
+  "password": "{{adminPassword}}"
+}
+
+### Extract JWT token from login response
+@jwtToken = {{login.response.body.AccessToken}}
+
+### === GLOBAL ADMIN ASSIGNMENT ENDPOINTS ===
+
+### 1) Get Admin Assignments (paginated)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2) Get Admin Assignments (with example filters)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC&student=123&coach=456&assignmentOverallStatusType=4&class=1
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2a) Get Admin Assignments for specific student (UI: admin specific student page)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC&include=status,latestSubmission,latestFeedback&student={{studentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2b) Get Admin Assignments - Active Only Filter
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC&active=true
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2c) Get Admin Assignments - Inactive Only Filter
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC&active=false
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 2d) Get Admin Assignments - All Assignments (active field should be present)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 3) Get Assignment By ID (admin-only) - Should include 'active' field
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4) Admin Coach View (paginated)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 4a) Admin Coach View with UI includes (status, latestSubmission, class)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&include=status,latestSubmission,class
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 5) Admin Coach View (with example filters)
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=1&take=10&order=ASC&coach=1&student=1&assignmentStatus=2&classTopic=101&dueDateFrom=2024-01-01&dueDateTo=2024-12-31
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 6) Admin Assignments By Status
+GET {{baseUrl}}/{{organization}}/assignments/admin/status?assignmentOverallStatusType=3&page=1&take=10
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### === CLASS-SPECIFIC ADMIN ASSIGNMENT ENDPOINTS ===
+
+### 7) Get Class-specific Admin Assignments
+GET {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin?page=1&take=10&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 8) Create Class-specific Assignment (admin) - ACTIVE
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin
+Authorization: Bearer {{jwtToken}}
+Content-Type: multipart/form-data; boundary=LetterlyBoundary
+
+--LetterlyBoundary
+Content-Disposition: form-data; name="assignmentTypeId"
+
+1
+--LetterlyBoundary
+Content-Disposition: form-data; name="classTopicId"
+
+{{classTopicId}}
+--LetterlyBoundary
+Content-Disposition: form-data; name="assignmentClassificationId"
+
+1
+--LetterlyBoundary
+Content-Disposition: form-data; name="assignmentName"
+
+Test Active Assignment
+--LetterlyBoundary
+Content-Disposition: form-data; name="assignmentInstructions"
+
+Instructions for the test active assignment
+--LetterlyBoundary
+Content-Disposition: form-data; name="assignmentDescription"
+
+Test active assignment description
+--LetterlyBoundary
+Content-Disposition: form-data; name="dueDate"
+
+2024-12-31T23:59:59.999Z
+--LetterlyBoundary
+Content-Disposition: form-data; name="readingDifficultyLevelId"
+
+1
+--LetterlyBoundary
+Content-Disposition: form-data; name="maxRounds"
+
+1
+--LetterlyBoundary
+Content-Disposition: form-data; name="publishingAllowed"
+
+true
+--LetterlyBoundary
+Content-Disposition: form-data; name="active"
+
+true
+--LetterlyBoundary
+Content-Disposition: form-data; name="turnAroundTime"
+
+24
+--LetterlyBoundary
+Content-Disposition: form-data; name="order"
+
+0
+--LetterlyBoundary--
+
+### 8b) Create Class-specific Assignment (admin) - INACTIVE
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin
+Authorization: Bearer {{jwtToken}}
+Content-Type: multipart/form-data; boundary=LetterlyBoundaryInactive
+
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="assignmentTypeId"
+
+1
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="classTopicId"
+
+{{classTopicId}}
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="assignmentClassificationId"
+
+1
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="assignmentName"
+
+Test Inactive Assignment
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="assignmentInstructions"
+
+Instructions for the test inactive assignment
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="assignmentDescription"
+
+Test inactive assignment description - should be visible but marked as inactive
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="dueDate"
+
+2024-12-31T23:59:59.999Z
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="readingDifficultyLevelId"
+
+1
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="maxRounds"
+
+1
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="publishingAllowed"
+
+true
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="active"
+
+false
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="turnAroundTime"
+
+24
+--LetterlyBoundaryInactive
+Content-Disposition: form-data; name="order"
+
+1
+--LetterlyBoundaryInactive--
+
+### 9) Clone Class-specific Assignment (admin)
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/clone
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "assignmentId": {{assignmentId}},
+  "classTopicId": {{classTopicId}}
+}
+
+### 10) Update Class-specific Assignment (admin)
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: multipart/form-data; boundary=LetterlyBoundaryUpdate
+
+--LetterlyBoundaryUpdate
+Content-Disposition: form-data; name="assignmentName"
+
+Updated Test Assignment
+--LetterlyBoundaryUpdate
+Content-Disposition: form-data; name="assignmentDescription"
+
+Updated description
+--LetterlyBoundaryUpdate
+Content-Disposition: form-data; name="assignmentInstructions"
+
+Updated instructions
+--LetterlyBoundaryUpdate
+Content-Disposition: form-data; name="dueDate"
+
+2024-12-31T23:59:59.999Z
+--LetterlyBoundaryUpdate--
+
+### 11) Link Document to Assignment (admin)
+POST {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/{{assignmentId}}/link-document
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+{
+  "classId": {{classId}},
+  "documentId": 123,
+  "documentAccessPermissionId": 1,
+  "isDownloadable": true
+}
+
+### 12) Delete Class-specific Assignment (admin)
+# DELETE {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/{{assignmentId}}
+# Authorization: Bearer {{jwtToken}}
+# Content-Type: {{contentType}}
+
+### === ERROR / EDGE CASES (ADMIN) ===
+
+### 13) Invalid parameters for admin coach view
+GET {{baseUrl}}/{{organization}}/assignments/admin/coach-view?page=0&take=1001&order=INVALID
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 14) Access admin endpoint with invalid token (should fail)
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10
+Authorization: Bearer invalid-token
+Content-Type: {{contentType}}
+
+### === ACTIVE FIELD TESTING ===
+### Tests to verify the 'active' field is returned and filtering works correctly
+
+### 15) Verify 'active' field is present in assignment list response
+# Expected: Each assignment object should include "active": true/false
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=5&order=ASC
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 16) Filter for ONLY active assignments 
+# Expected: Only assignments with "active": true should be returned
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=true
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 17) Filter for ONLY inactive assignments
+# Expected: Only assignments with "active": false should be returned
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=false
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 18) Get assignment details - verify 'active' field is included
+# Expected: Response should include "active": true/false field
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 19) Update assignment to inactive status
+PATCH {{baseUrl}}/{{organization}}/classes/{{classId}}/class-topics/{{classTopicId}}/assignments/admin/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: multipart/form-data; boundary=LetterlyBoundaryDeactivate
+
+--LetterlyBoundaryDeactivate
+Content-Disposition: form-data; name="active"
+
+false
+--LetterlyBoundaryDeactivate--
+
+### 20) Verify assignment is now inactive but still visible
+# Expected: Assignment should have "active": false but still be accessible
+GET {{baseUrl}}/{{organization}}/assignments/{{assignmentId}}
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 21) Verify inactive assignment appears in inactive filter
+# Expected: The deactivated assignment should appear in this list
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=false
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+### 22) Verify inactive assignment does NOT appear in active filter
+# Expected: The deactivated assignment should NOT appear in this list
+GET {{baseUrl}}/{{organization}}/assignments/admin?page=1&take=10&active=true
+Authorization: Bearer {{jwtToken}}
+Content-Type: {{contentType}}
+
+

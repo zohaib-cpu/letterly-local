@@ -1,0 +1,44 @@
+### Test UserLinkStatus Filtering After Fix
+### Testing the fix from commit 28406f8 that corrects userLinkStatus filter
+
+@baseUrl = http://localhost:3000/letterly
+@authToken = {{$dotenv AUTH_TOKEN}}
+
+### 1. Test ONLY INACTIVE Students (userLinkStatus = 2)
+GET {{baseUrl}}/admin/students?userLinkStatus=[2]&page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 2. Test ONLY ACTIVE Students (userLinkStatus = 1)  
+GET {{baseUrl}}/admin/students?userLinkStatus=[1]&page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 3. Test BOTH ACTIVE and INACTIVE Students (userLinkStatus = [1,2])
+GET {{baseUrl}}/admin/students?userLinkStatus=[1,2]&page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 4. Test with URL encoded format (like your original)
+GET {{baseUrl}}/admin/students?userLinkStatus=%5B2%5D&page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 5. Test No Filter (should show all students regardless of status)
+GET {{baseUrl}}/admin/students?page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### 6. Test Single Status (not array format)
+GET {{baseUrl}}/admin/students?userLinkStatus=2&page=1&limit=10
+Authorization: Bearer {{authToken}}
+
+### Expected Results:
+# - Test 1: Only students with userLinkStatus.id = 2 (INACTIVE)
+# - Test 2: Only students with userLinkStatus.id = 1 (ACTIVE)  
+# - Test 3: Students with userLinkStatus.id = 1 OR 2 (ALL active/inactive)
+# - Test 4: Same as Test 1 but URL encoded
+# - Test 5: All students (no userLinkStatus filter applied)
+# - Test 6: Only INACTIVE students (single value, not array)
+
+### Status Reference:
+# USER_LINK_STATUS.ACTIVE = 1
+# USER_LINK_STATUS.INACTIVE = 2
+# USER_LINK_STATUS.SUSPENDED = 3
+# USER_LINK_STATUS.PENDING = 4
+# USER_LINK_STATUS.INVITED = 5

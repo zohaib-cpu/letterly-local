@@ -1,0 +1,3 @@
+export enum DOCUMENT_TAG_TYPE {
+  PUBLICATION_URL = 32,
+}
